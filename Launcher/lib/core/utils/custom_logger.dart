@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:kyber_launcher/core/services/app_settings.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
+import 'package:kyber_launcher/features/plugin_manager/plugins/bsm_linux_host.dart';
 import 'package:kyber_launcher/gen/rust/api/maxima.dart' as mx;
 import 'package:kyber_launcher/main.dart';
 import 'package:logging/logging.dart';
@@ -102,65 +104,88 @@ class CustomLogger {
       'C:/ProgramData/Maxima/Logs/MaximaBackgroundService.log',
     );
     final launcherLog = File(join(applicationDocumentsDirectory, 'log.txt'));
-    final crashDumpsDir = Directory(
-      '${documentsDirectory.path}\\STAR WARS Battlefront II\\CrashDumps',
-    );
-    var crashDumps = <File>[];
-    if (crashDumpsDir.existsSync()) {
-      crashDumps = crashDumpsDir.listSync().whereType<File>().toList()
-        ..sort(
-          (a, b) => a.statSync().modified.compareTo(b.statSync().modified),
-        );
-    }
+
+    // On Linux the game writes into the Wine prefix, as steamuser under Proton.
+    final users = Directory(join(BsmLinuxHost.prefixDir, 'drive_c', 'users'));
+    final prefixUsers = Platform.isLinux && users.existsSync()
+        ? users.listSync().whereType<Directory>().map((u) => u.path).toList()
+        : <String>[];
+    final logDirs = Platform.isLinux
+        ? [
+            for (final u in prefixUsers)
+              join(
+                u,
+                'AppData',
+                'Roaming',
+                'ArmchairDevelopers',
+                'Kyber',
+                'Logs',
+              ),
+          ]
+        : ["${Platform.environment['APPDATA']}\\ArmchairDevelopers\\Kyber\\Logs"];
+    final crashDumpDirs = Platform.isLinux
+        ? [
+            for (final u in prefixUsers)
+              join(u, 'Documents', 'STAR WARS Battlefront II', 'CrashDumps'),
+          ]
+        : ['${documentsDirectory.path}\\STAR WARS Battlefront II\\CrashDumps'];
 
     final encoder = ZipFileEncoder()..create(file.path);
 
     if (maximaLog.existsSync()) {
-      await encoder.addFile(maximaLog, 'maxima-log.txt');
+      await _addRedacted(encoder, maximaLog, 'maxima-log.txt');
     }
 
     if (launcherLog.existsSync()) {
-      await encoder.addFile(launcherLog, 'launcher-log.txt');
+      await _addRedacted(encoder, launcherLog, 'launcher-log.txt');
     }
 
-    if (Directory(
-      "${Platform.environment['APPDATA']}\\ArmchairDevelopers\\Kyber\\Logs",
-    ).existsSync()) {
-      final kyberLogsList = Directory(
-        "${Platform.environment['APPDATA']}\\ArmchairDevelopers\\Kyber\\Logs",
-      ).listSync();
-      final kyberLogs =
-          kyberLogsList
-              .where((e) => basename(e.path).startsWith('kyber_'))
-              .toList()
-            ..sort(
-              (a, b) => a.statSync().modified.compareTo(b.statSync().modified),
-            );
-      final kyberServerLogs =
-          kyberLogsList
-              .where((e) => basename(e.path).startsWith('kyber-server'))
-              .toList()
-            ..sort(
-              (a, b) => a.statSync().modified.compareTo(b.statSync().modified),
-            );
-      if (kyberLogs.isNotEmpty) {
-        await encoder.addFile(File(kyberLogs.last.path));
-      }
+    final gameLogs = [
+      _newest(logDirs, 'kyber_'),
+      _newest(logDirs, 'kyber-server'),
+    ];
+    for (final log in gameLogs.nonNulls) {
+      await _addRedacted(encoder, log, basename(log.path));
+    }
 
-      if (kyberServerLogs.isNotEmpty) {
-        await encoder.addFile(File(kyberServerLogs.last.path));
-      }
-
-      if (crashDumps.isNotEmpty) {
-        await encoder.addFile(File(crashDumps.last.path));
-      }
+    final crashDump = _newest(crashDumpDirs, '');
+    if (crashDump != null) {
+      await encoder.addFile(crashDump);
     }
 
     await encoder.close();
     NotificationService.showNotification(
-      message: 'Logs successfully exported',
+      message:
+          'Logs exported. Login tokens were removed, '
+          'still share the file privately.',
       severity: InfoBarSeverity.success,
     );
+  }
+
+  static File? _newest(List<String> dirs, String prefix) {
+    final files = [
+      for (final dir in dirs.map(Directory.new).where((d) => d.existsSync()))
+        ...dir.listSync().whereType<File>().where(
+          (f) => basename(f.path).startsWith(prefix),
+        ),
+    ]..sort((a, b) => a.statSync().modified.compareTo(b.statSync().modified));
+    return files.lastOrNull;
+  }
+
+  // EA OAuth callback tokens and Kyber join tokens (JWTs) end up in debug logs.
+  static final _secrets = RegExp(
+    r'''((?:access|refresh|id)_token=)[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+''',
+  );
+
+  static Future<void> _addRedacted(
+    ZipFileEncoder encoder,
+    File file,
+    String name,
+  ) async {
+    final text = utf8
+        .decode(await file.readAsBytes(), allowMalformed: true)
+        .replaceAllMapped(_secrets, (m) => '${m[1] ?? ''}<redacted>');
+    encoder.addArchiveFile(ArchiveFile.string(name, text));
   }
 
   static String getLogs() {

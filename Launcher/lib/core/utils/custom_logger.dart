@@ -172,9 +172,10 @@ class CustomLogger {
     return files.lastOrNull;
   }
 
-  // EA OAuth callback tokens and Kyber join tokens (JWTs) end up in debug logs.
+  // EA OAuth, license and Kyber join tokens (JWTs) end up in debug logs.
   static final _secrets = RegExp(
-    r'''((?:access|refresh|id)_token=)[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+''',
+    '''((?:access|refresh|id)_token=|Denuvo Token: |RequestTicket="|'''
+    r'''License=")[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+''',
   );
 
   static Future<void> _addRedacted(

@@ -174,19 +174,83 @@ class CustomLogger {
 
   // EA OAuth, license and Kyber join tokens (JWTs) end up in debug logs.
   static final _secrets = RegExp(
-    '''((?:access|refresh|id)_token=|Denuvo Token: |RequestTicket="|'''
-    r'''License=")[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+''',
+    '((?:access|refresh|id)_token=|"(?:access|refresh|id)_token" ?: ?"|'
+    '''Denuvo Token: |RequestTicket="|License="|[Bb]earer |[?&]code=)'''
+    r'''[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+|gh[opsu]_[A-Za-z0-9]{20,}''',
   );
+
+  static final _accountIds = RegExp(
+    r'((?:user_?id|persona_?id|nucleus_?id|psd)\W{1,4})\d{6,}',
+    caseSensitive: false,
+  );
+
+  static final _emails = RegExp(
+    r'[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b',
+  );
+
+  static RegExp? get _home {
+    final home = Platform.environment['HOME'] ?? '';
+    final user = basename(home);
+    if (home.length < 2 || user.isEmpty) return null;
+    return RegExp(
+      '(?:${RegExp.escape(home)}|[/\\\\]+home[/\\\\]+${RegExp.escape(user)})'
+      r'(?![\w.-])',
+    );
+  }
+
+  static String redact(String text) {
+    final redacted = text
+        .replaceAllMapped(_secrets, (m) => '${m[1] ?? ''}<redacted>')
+        .replaceAllMapped(_accountIds, (m) => '${m[1]}<redacted>')
+        .replaceAll(_emails, '<email>');
+    final home = _home;
+    if (home == null) return redacted;
+    final user = basename(Platform.environment['HOME']!);
+    final named = redacted.replaceAll(home, '~');
+    return user.length < 3
+        ? named
+        : named.replaceAll(
+            RegExp('(?<=[/\\\\])${RegExp.escape(user)}(?=[/\\\\])'),
+            'user',
+          );
+  }
 
   static Future<void> _addRedacted(
     ZipFileEncoder encoder,
     File file,
     String name,
   ) async {
-    final text = utf8
-        .decode(await file.readAsBytes(), allowMalformed: true)
-        .replaceAllMapped(_secrets, (m) => '${m[1] ?? ''}<redacted>');
+    final text = redact(
+      utf8.decode(await file.readAsBytes(), allowMalformed: true),
+    );
     encoder.addArchiveFile(ArchiveFile.string(name, text));
+  }
+
+  static Map<String, File> linuxReportLogs() {
+    final users = Directory(join(BsmLinuxHost.prefixDir, 'drive_c', 'users'));
+    final logDirs = [
+      if (users.existsSync())
+        for (final u in users.listSync().whereType<Directory>())
+          join(
+            u.path,
+            'AppData',
+            'Roaming',
+            'ArmchairDevelopers',
+            'Kyber',
+            'Logs',
+          ),
+    ];
+    final candidates = {
+      'Launcher log': File(join(applicationDocumentsDirectory, 'log.txt')),
+      'Game start log': File(
+        join(dirname(BsmLinuxHost.prefixDir), 'last-game-launch.log'),
+      ),
+      'Kyber game log': _newest(logDirs, 'kyber_'),
+    };
+    return {
+      for (final MapEntry(:key, :value) in candidates.entries)
+        if (value != null && value.existsSync()) key: value,
+    };
   }
 
   static String getLogs() {

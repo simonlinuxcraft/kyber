@@ -1,0 +1,129 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 simonlinuxcraft
+
+const kMaxIssueBody = 60000;
+const kMaxDescription = 20000;
+
+final _problem = RegExp(
+  r'\b(ERROR|SEVERE|WARNING|WARN|panic)\b|\[(error|warn|warning)\]',
+);
+
+String bugReportBody({
+  required String category,
+  required String description,
+  required Map<String, String> system,
+  required Map<String, String> logs,
+}) {
+  final text = description.trim();
+  final head = StringBuffer()
+    ..writeln('### What happened')
+    ..writeln()
+    ..writeln('**Area:** $category')
+    ..writeln()
+    ..writeln(
+      text.length > kMaxDescription
+          ? '${text.substring(0, kMaxDescription)} [...]'
+          : text,
+    )
+    ..writeln();
+
+  if (system.isNotEmpty) {
+    head
+      ..writeln('### System')
+      ..writeln()
+      ..writeln('<table>');
+    for (final MapEntry(:key, :value) in system.entries) {
+      head.writeln('<tr><td><b>$key</b></td><td>${_html(value)}</td></tr>');
+    }
+    head
+      ..writeln('</table>')
+      ..writeln();
+  }
+
+  final problems = [
+    for (final MapEntry(:key, :value) in logs.entries)
+      ...[
+        for (final line in value.split('\n'))
+          if (_problem.hasMatch(line))
+            '[$key] ${line.length > 300 ? '${line.substring(0, 300)} [...]' : line}',
+      ].reversed.take(5).toList().reversed,
+  ];
+  if (problems.isNotEmpty) {
+    final block = problems.join('\n').trimRight();
+    final fence = _fence(block);
+    head
+      ..writeln('### Errors and warnings')
+      ..writeln()
+      ..writeln('Up to the last 5 of each log.')
+      ..writeln()
+      ..writeln('${fence}text')
+      ..writeln(block)
+      ..writeln(fence)
+      ..writeln();
+  }
+
+  const footer =
+      '\n---\n<sub>Sent from the Kyber Linux Port launcher. Known token '
+      'formats, account IDs, mail addresses and the user name in paths were '
+      'removed. Debug lines are left out here, the zip export has them.</sub>\n';
+
+  if (logs.isNotEmpty) {
+    head
+      ..writeln('### Logs')
+      ..writeln();
+  }
+  final body = StringBuffer(head);
+  final order = logs.entries.toList()
+    ..sort((a, b) => a.value.length.compareTo(b.value.length));
+  var budget = kMaxIssueBody - head.length - footer.length - 1200 * logs.length;
+  final parts = <String, (String, bool)>{};
+  for (final (i, MapEntry(:key, :value)) in order.indexed) {
+    final part = _tail(value, budget ~/ (order.length - i));
+    budget -= part.$1.length;
+    parts[key] = part;
+  }
+  for (final key in logs.keys) {
+    final (text, cut) = parts[key]!;
+    final fence = _fence(text);
+    body
+      ..writeln(
+        '<details><summary><b>$key</b>${cut ? ', last part' : ''}'
+        '</summary>',
+      )
+      ..writeln()
+      ..writeln('${fence}text')
+      ..writeln(text)
+      ..writeln(fence)
+      ..writeln()
+      ..writeln('</details>')
+      ..writeln();
+  }
+  return (body..write(footer)).toString();
+}
+
+String _html(String s) =>
+    s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+String _fence(String text) {
+  final longest = RegExp('`+')
+      .allMatches(text)
+      .fold(0, (m, r) => r.end - r.start > m ? r.end - r.start : m);
+  return '`' * (longest < 3 ? 4 : longest + 1);
+}
+
+(String, bool) _tail(String log, int budget) {
+  final lines = log
+      .split('\n')
+      .where((l) => !l.contains('[debug]') && !l.contains(' FINE - '))
+      .map((l) => l.length > 500 ? '${l.substring(0, 500)} [...]' : l)
+      .toList();
+  final kept = <String>[];
+  var size = 0;
+  for (final line in lines.reversed) {
+    if (size + line.length + 1 > budget) break;
+    kept.add(line);
+    size += line.length + 1;
+  }
+  final cut = kept.length < lines.length;
+  return (kept.reversed.join('\n').trimRight(), cut);
+}

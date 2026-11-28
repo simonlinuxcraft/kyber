@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -42,6 +43,7 @@ class _NavigationBarListState extends State<NavigationBarList> {
     NavigationBarEntry('HOST', 'server_host'),
     NavigationBarEntry('STATS', 'stats'),
     NavigationBarEntry('MODS', 'mods'),
+    if (Platform.isLinux) NavigationBarEntry('BUG REPORT', 'bug_report'),
     //NavigationBarEntry('SETTINGS', 'settings'),
   ];
 

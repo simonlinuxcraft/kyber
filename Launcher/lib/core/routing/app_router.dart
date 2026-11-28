@@ -2,6 +2,7 @@ import 'package:fluent_ui/fluent_ui.dart' hide Feedback;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyber_collection/kyber_collection.dart';
+import 'package:kyber_launcher/features/bug_report/bug_report_page.dart';
 import 'package:kyber_launcher/features/download_manager/screens/download_manager.dart';
 import 'package:kyber_launcher/features/frosty/screens/create_frosty_collection.dart';
 import 'package:kyber_launcher/features/kyber/widgets/debug_server_launcher.dart';
@@ -67,8 +68,10 @@ int _getRouterIndex(Uri? uri) {
       return 2;
     case '/mods':
       return 3;
-    case '/settings':
+    case '/bug_report':
       return 4;
+    case '/settings':
+      return 5;
     default:
       return 0;
   }
@@ -492,6 +495,12 @@ final router = GoRouter(
               ),
             ),
           ],
+        ),
+        GoRoute(
+          path: '/bug_report',
+          name: 'bug_report',
+          pageBuilder: (context, state) =>
+              buildCustomPage(state: state, child: const BugReportPage()),
         ),
         GoRoute(
           path: '/settings',

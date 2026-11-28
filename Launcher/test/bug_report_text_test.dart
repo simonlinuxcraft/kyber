@@ -1,0 +1,87 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kyber_launcher/core/utils/custom_logger.dart';
+import 'package:kyber_launcher/features/bug_report/bug_report_text.dart';
+
+void main() {
+  test('body stays under the GitHub limit with huge logs', () {
+    final big = List.filled(200000, 'line of log output').join('\n');
+    final body = bugReportBody(
+      category: 'Joining a server',
+      description: 'hangs',
+      system: {'Launcher': '7.0.5-beta10, AppImage'},
+      logs: {
+        'Launcher log': big,
+        'Game start log': big,
+        'Kyber game log': 'short\n[KYBER] [error] [Client] lost connection',
+      },
+    );
+    expect(body.length, lessThan(65536));
+    expect(body, contains('<b>Launcher log</b>, last part'));
+    expect(body, contains('short'));
+    expect(body, contains('### Errors and warnings'));
+    expect(body, contains('[Kyber game log] [KYBER] [error]'));
+  });
+
+  test('redact removes tokens and the home path', () {
+    final home = Platform.environment['HOME']!;
+    final user = home.split('/').last;
+    final out = CustomLogger.redact(
+      'access_token=abc123&x $home/.local/share Z:\\home\\$user\\x '
+      '/home/${user}2/keep',
+    );
+    expect(out, isNot(contains('abc123')));
+    expect(out, contains('~/.local/share'));
+    expect(out, contains('Z:~\\x'));
+    expect(out, contains('/home/${user}2/keep'));
+
+    final ids = CustomLogger.redact(
+      '/media/$user/Games PersonaId="1234567" "psd":"1034017992" '
+      'version="1.0.0"',
+    );
+    expect(ids, contains('/media/user/Games'));
+    expect(ids, isNot(contains('1234567')));
+    expect(ids, isNot(contains('1034017992')));
+    expect(ids, contains('1.0.0'));
+
+    final more = CustomLogger.redact(
+      '{"access_token": "opaque1", "refresh_token":"opaque2"} '
+      'Authorization: Bearer opaque3 qrc:///x?code=opaque4&y '
+      'ghu_abcdefghijklmnopqrstuvwxyz user_id=7654321 NUCLEUSID: 9876543 '
+      'sip:x.abc!me@mtu1xp.vivox.com lodash@4.17.21 '
+      'Z:\\\\home\\\\$user\\\\y',
+    );
+    for (final secret in [
+      'opaque1',
+      'opaque2',
+      'opaque3',
+      'opaque4',
+      'ghu_abc',
+      '7654321',
+      '9876543',
+      'vivox.com',
+    ]) {
+      expect(more, isNot(contains(secret)), reason: secret);
+    }
+    expect(more, contains('lodash@4.17.21'));
+    expect(more, contains('Z:~'));
+  });
+
+  test('worst case still fits and logs cannot break out of their block', () {
+    final noisy = List.generate(
+      50000,
+      (i) => '[2026-11-28] SEVERE - [x] - ${'`' * 7} line $i ${'y' * 900}',
+    ).join('\n');
+    final body = bugReportBody(
+      category: 'Other',
+      description: 'd' * 100000,
+      system: {'Launcher': 'x'},
+      logs: {'Launcher log': noisy, 'Game start log': noisy, 'Kyber': noisy},
+    );
+    expect(body.length, lessThan(65536));
+    expect(body, contains('````````text'));
+    expect('[Kyber]'.allMatches(body).length, greaterThanOrEqualTo(5));
+    expect('[Launcher log]'.allMatches(body).length, greaterThanOrEqualTo(5));
+  });
+}

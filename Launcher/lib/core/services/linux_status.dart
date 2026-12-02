@@ -11,7 +11,7 @@ String protonLabel() {
   final origin = switch (active.origin) {
     'custom' => 'custom path',
     'detected' => 'found on this system',
-    'managed' => 'managed by Kyber',
+    'managed' => 'managed by the launcher',
     'download' => 'downloads on next launch',
     _ => active.origin,
   };

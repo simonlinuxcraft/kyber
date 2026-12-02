@@ -21,6 +21,7 @@ import 'package:kyber_launcher/features/maxima/helper/maxima_helper.dart';
 import 'package:kyber_launcher/features/mods/helper/preloaded_mods_helper.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/gen/rust/api/maxima.dart';
+import 'package:kyber_launcher/main.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
 import 'package:logging/logging.dart';
@@ -62,6 +63,12 @@ class _MaximaStartGameDialogState extends State<MaximaStartGameDialog> {
   // KYBER-LINUX-PORT-MOD: launch step reported by Rust, e.g. registry 3/13,
   // and a running clock so a long first launch does not look frozen.
   String step = '';
+  final ActiveProton? _active = Platform.isLinux ? getActiveProton() : null;
+  late final String _proton = _active?.tag ?? '';
+  late final bool _newProton = switch (box.get('lastLaunchProton')) {
+    null => _active?.origin == 'download',
+    final last => _proton != 'unknown' && last != _proton,
+  };
   final _elapsed = Stopwatch()..start();
   Timer? _clock;
 
@@ -161,6 +168,9 @@ class _MaximaStartGameDialogState extends State<MaximaStartGameDialog> {
             }
             // The handshake is done, the game is still loading.
             setState(() => step = '');
+            if (_proton.isNotEmpty) {
+              unawaited(box.put('lastLaunchProton', _proton));
+            }
 
             _gameEvents = value.eventStream.listen(
               (e) {
@@ -345,9 +355,33 @@ class _MaximaStartGameDialogState extends State<MaximaStartGameDialog> {
     final clock = '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}';
     return KyberContentDialog(
       title: Text('GAME LAUNCHING'.toUpperCase()),
-      constraints: const BoxConstraints(maxWidth: 500, maxHeight: 300),
+      constraints: BoxConstraints(
+        maxWidth: 500,
+        maxHeight: _newProton ? 440 : 300,
+      ),
       content: Column(
         children: [
+          if (_newProton) ...[
+            Row(
+              spacing: 10,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(FluentIcons.warning, color: kActiveColor, size: 20),
+                Expanded(
+                  child: Text(
+                    'FIRST START WITH ${_proton.toUpperCase()}. Proton sets up '
+                    'the game files first, so this start takes longer. The '
+                    'first matches can stutter while the shaders are built. '
+                    'That goes away on its own.',
+                    style: FluentTheme.of(context).typography.body?.copyWith(
+                      color: kActiveColor,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 15),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [

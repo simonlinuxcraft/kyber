@@ -50,6 +50,8 @@ void main() {
       'Authorization: Bearer opaque3 qrc:///x?code=opaque4&y '
       'ghu_abcdefghijklmnopqrstuvwxyz user_id=7654321 NUCLEUSID: 9876543 '
       'sip:x.abc!me@mtu1xp.vivox.com lodash@4.17.21 '
+      'nxm://swbf2/mods/1/files/2?key=opaque5&expires=1 '
+      'ghr_abcdefghijklmnopqrstuvwxyz0123 '
       'Z:\\\\home\\\\$user\\\\y',
     );
     for (final secret in [
@@ -57,6 +59,8 @@ void main() {
       'opaque2',
       'opaque3',
       'opaque4',
+      'opaque5',
+      'ghr_abc',
       'ghu_abc',
       '7654321',
       '9876543',

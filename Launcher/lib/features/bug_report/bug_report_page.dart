@@ -231,8 +231,8 @@ class _BugReportPageState extends State<BugReportPage> {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Container(
-        height: 105,
-        padding: const EdgeInsets.all(20),
+        height: 82,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -258,7 +258,7 @@ class _BugReportPageState extends State<BugReportPage> {
       const CardSection(),
       Expanded(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(14),
           child: child,
         ),
       ),
@@ -289,21 +289,21 @@ class _BugReportPageState extends State<BugReportPage> {
             ),
         ],
       ),
-      const SizedBox(height: 20),
+      const SizedBox(height: 12),
       const Text('TITLE', style: _label),
       const SizedBox(height: 8),
       _field(_title, 'Short summary', lines: 1),
-      const SizedBox(height: 20),
+      const SizedBox(height: 12),
       const Text('WHAT HAPPENED?', style: _label),
       const SizedBox(height: 8),
       _field(
         _description,
         'What did you do, what did you expect, what happened instead',
-        lines: 5,
+        lines: 4,
       ),
       if (!Preferences.debug.frbDebugLogs ||
           !Preferences.debug.moduleDebugLogs) ...[
-        const SizedBox(height: 14),
+        const SizedBox(height: 10),
         Row(
           spacing: 10,
           children: [
@@ -333,7 +333,7 @@ class _BugReportPageState extends State<BugReportPage> {
     children: [
       for (final key in _included.keys)
         Padding(
-          padding: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.only(bottom: 10),
           child: Checkbox(
             checked: _included[key],
             onChanged: (v) => setState(() => _included[key] = v ?? false),

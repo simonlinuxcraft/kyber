@@ -232,12 +232,14 @@ class CustomLogger {
     encoder.addArchiveFile(ArchiveFile.string(name, text));
   }
 
-  static Future<String> readTail(File file, {int max = 8 << 20}) async {
+  static const int _tailBytes = 8 << 20;
+
+  static Future<String> readTail(File file) async {
     final raf = await file.open();
     try {
       final length = await raf.length();
-      if (length > max) await raf.setPosition(length - max);
-      return utf8.decode(await raf.read(max), allowMalformed: true);
+      if (length > _tailBytes) await raf.setPosition(length - _tailBytes);
+      return utf8.decode(await raf.read(_tailBytes), allowMalformed: true);
     } finally {
       await raf.close();
     }

@@ -137,13 +137,13 @@ class _BugReportPageState extends State<BugReportPage> {
     try {
       if (!GitHubIssues.signedIn && !await _signIn()) return;
       if (!current()) return;
-      final (cappedTitle, body) = await _report();
+      final (title, body) = await _report();
       String url;
       try {
-        url = await GitHubIssues.createIssue(cappedTitle, body);
+        url = await GitHubIssues.createIssue(title, body);
       } on GitHubSignedOut {
         if (!current() || !await _signIn() || !current()) return;
-        url = await GitHubIssues.createIssue(cappedTitle, body);
+        url = await GitHubIssues.createIssue(title, body);
       }
       if (current()) setState(() => _sentUrl = url);
     } on Object catch (e) {

@@ -599,9 +599,9 @@ pub async fn start_game(
             bail!(
                 "Battlefront II started and exited again without connecting to \
                  the launcher. The Proton version is worth trying first: Kyber \
-                 is tested against GE-Proton10-34, so if the custom Proton path \
+                 is tested against GE-Proton11-14, so if the custom Proton path \
                  in settings points somewhere else, clear it or point it at \
-                 GE-Proton10-34 and try again. Other builds do work for other \
+                 GE-Proton11-14 and try again. Other builds do work for other \
                  players, so this is a first thing to rule out rather than a \
                  known fault. Several unrelated causes produce the same symptom, \
                  among them a damaged Wine prefix, missing or modified game \

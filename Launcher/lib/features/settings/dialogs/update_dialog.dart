@@ -67,6 +67,10 @@ class _UpdateDialogState extends State<UpdateDialog> {
                 Navigator.pop(context);
               }
             },
+            onError: (Object e) {
+              NotificationService.error(message: 'Update failed: $e');
+              if (mounted) setState(() => installing = false);
+            },
           ),
     );
     setState(() => installing = true);

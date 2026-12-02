@@ -175,8 +175,8 @@ class CustomLogger {
   // EA OAuth, license and Kyber join tokens (JWTs) end up in debug logs.
   static final _secrets = RegExp(
     '((?:access|refresh|id)_token=|"(?:access|refresh|id)_token" ?: ?"|'
-    '''Denuvo Token: |RequestTicket="|License="|[Bb]earer |[?&]code=)'''
-    r'''[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+|gh[opsu]_[A-Za-z0-9]{20,}''',
+    '''Denuvo Token: |RequestTicket="|License="|[Bb]earer |[?&](?:code|key)=)'''
+    r'''[^&\s"'#]+|eyJ[\w-]+\.[\w-]+\.[\w-]+|gh[oprsu]_[A-Za-z0-9]{20,}''',
   );
 
   static final _accountIds = RegExp(

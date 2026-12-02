@@ -431,8 +431,9 @@ class _BugReportPageState extends State<BugReportPage> {
     spacing: 16,
     children: [
       const Text(
-        'THANKS. REPLIES SHOW UP ON GITHUB, YOU GET A NOTIFICATION THERE. '
-        'SCREENSHOTS CAN BE ADDED ON THE ISSUE PAGE.',
+        'THANKS. PLEASE KEEP AN EYE ON THE REPORT: QUESTIONS, FIXES AND '
+        'UPDATES ARE POSTED THERE, AND GITHUB NOTIFIES YOU WHEN SOMEONE '
+        'REPLIES. SCREENSHOTS CAN BE ADDED ON THE REPORT PAGE.',
         style: _text,
       ),
       Wrap(

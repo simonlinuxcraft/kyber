@@ -1211,11 +1211,11 @@ class SessionCubit extends Cubit<SessionState> {
 
     final finderService = ModFinderService();
     for (final mod in notFound) {
-      final serverMod = missingMods.firstWhere(
+      final serverMod = missingMods.firstWhereOrNull(
         (e) => e.name == mod.name && e.version == mod.version,
       );
 
-      if (serverMod.link.isEmpty) {
+      if (serverMod == null || serverMod.link.isEmpty) {
         failedCount++;
         continue;
       }

@@ -98,6 +98,14 @@ class CustomLogger {
       return;
     }
 
+    try {
+      await _export(file.path);
+    } on Object catch (e) {
+      NotificationService.error(message: 'Could not export the logs: $e');
+    }
+  }
+
+  static Future<void> _export(String path) async {
     final documentsDirectory = await getApplicationDocumentsDirectory();
 
     final maximaLog = File(
@@ -130,7 +138,7 @@ class CustomLogger {
           ]
         : ['${documentsDirectory.path}\\STAR WARS Battlefront II\\CrashDumps'];
 
-    final encoder = ZipFileEncoder()..create(file.path);
+    final encoder = ZipFileEncoder()..create(path);
 
     if (maximaLog.existsSync()) {
       await _addRedacted(encoder, maximaLog, 'maxima-log.txt');
@@ -156,7 +164,7 @@ class CustomLogger {
     await encoder.close();
     NotificationService.showNotification(
       message:
-          'Logs exported. Login tokens were removed, '
+          'Logs exported. Login tokens were removed from the logs, '
           'still share the file privately.',
       severity: InfoBarSeverity.success,
     );

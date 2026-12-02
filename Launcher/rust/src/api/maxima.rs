@@ -514,6 +514,15 @@ pub async fn start_game(
                 );
             }
         }
+        let steam_game_path = game_path_override
+            .as_deref()
+            .is_none_or(|p| p.contains("/steamapps/common/"));
+        if steam_game_path && crate::linux_setup::steam_copy_without_steam() {
+            bail!(
+                "Steam is not running. The Steam copy of Battlefront II needs the \
+                 Steam client open and logged in. Start Steam, then try again."
+            );
+        }
     }
 
     // MAXIMA-LINUX-PORT-MOD 2026-05-26: reconcile wine/proton routing right

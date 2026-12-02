@@ -169,6 +169,23 @@ pub fn bf2_wine_prefix_available() -> bool {
     wine_prefix_dir().map(|p| p.exists()).unwrap_or(false)
 }
 
+pub fn steam_copy_without_steam() -> bool {
+    let steam_copy = wine_prefix_dir()
+        .ok()
+        .and_then(|p| std::fs::canonicalize(p).ok())
+        .is_some_and(|p| p.components().any(|c| c.as_os_str() == "compatdata"));
+    steam_copy && !steam_running()
+}
+
+fn steam_running() -> bool {
+    let Ok(procs) = std::fs::read_dir("/proc") else {
+        return true;
+    };
+    procs.flatten().any(|e| {
+        std::fs::read_to_string(e.path().join("comm")).is_ok_and(|c| c.trim_end() == "steam")
+    })
+}
+
 // MAXIMA-LINUX-PORT-MOD: Non-Steam fallback. When no BF2 Steam compatdata
 // exists, point the Maxima wine prefix at a self-managed standalone prefix dir
 // instead of bailing. Only called from the start_game opt-in path (a valid

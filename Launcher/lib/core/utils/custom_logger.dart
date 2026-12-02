@@ -228,10 +228,19 @@ class CustomLogger {
     File file,
     String name,
   ) async {
-    final text = redact(
-      utf8.decode(await file.readAsBytes(), allowMalformed: true),
-    );
+    final text = redact(await readTail(file));
     encoder.addArchiveFile(ArchiveFile.string(name, text));
+  }
+
+  static Future<String> readTail(File file, {int max = 8 << 20}) async {
+    final raf = await file.open();
+    try {
+      final length = await raf.length();
+      if (length > max) await raf.setPosition(length - max);
+      return utf8.decode(await raf.read(max), allowMalformed: true);
+    } finally {
+      await raf.close();
+    }
   }
 
   static Map<String, File> linuxReportLogs() {

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 simonlinuxcraft
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:fluent_ui/fluent_ui.dart';
@@ -89,37 +88,56 @@ class _BugReportPageState extends State<BugReportPage> {
     _sending = false;
   });
 
-  Future<void> _send() async {
-    final title = CustomLogger.redact(_title.text.trim());
-    if (title.isEmpty || _description.text.trim().isEmpty) {
-      NotificationService.error(message: 'Add a title and a description.');
-      return;
+  bool _filledIn() {
+    if (_title.text.trim().isNotEmpty && _description.text.trim().isNotEmpty) {
+      return true;
     }
+    NotificationService.error(message: 'Add a title and a description.');
+    return false;
+  }
+
+  Future<(String, String)> _report() async {
+    final title = '[Launcher] ${CustomLogger.redact(_title.text.trim())}';
+    final logs = {
+      for (final MapEntry(:key, :value) in _logs.entries)
+        if (_included[key]!)
+          key: CustomLogger.redact(
+            await CustomLogger.readTail(value),
+          ),
+    };
+    final body = bugReportBody(
+      category: _areas[_area]!,
+      description: CustomLogger.redact(_description.text),
+      system: _included['System info']!
+          ? {..._system, 'Debug logs': _debugState()}
+          : {},
+      logs: logs,
+    );
+    return (title.length > 250 ? title.substring(0, 250) : title, body);
+  }
+
+  Future<void> _copy() async {
+    if (!_filledIn()) return;
+    try {
+      final (title, body) = await _report();
+      await Clipboard.setData(ClipboardData(text: '# $title\n\n$body'));
+      NotificationService.success(
+        message: 'Report copied. Paste it where you ask for help.',
+      );
+    } on Object catch (e) {
+      NotificationService.error(message: 'Could not copy the report: $e');
+    }
+  }
+
+  Future<void> _send() async {
+    if (!_filledIn()) return;
     final run = ++_run;
     bool current() => mounted && run == _run;
     setState(() => _sending = true);
     try {
       if (!GitHubIssues.signedIn && !await _signIn()) return;
       if (!current()) return;
-      final logs = {
-        for (final MapEntry(:key, :value) in _logs.entries)
-          if (_included[key]!)
-            key: CustomLogger.redact(
-              utf8.decode(await value.readAsBytes(), allowMalformed: true),
-            ),
-      };
-      final body = bugReportBody(
-        category: _areas[_area]!,
-        description: CustomLogger.redact(_description.text),
-        system: _included['System info']!
-            ? {..._system, 'Debug logs': _debugState()}
-            : {},
-        logs: logs,
-      );
-      final issueTitle = '[Launcher] $title';
-      final cappedTitle = issueTitle.length > 250
-          ? issueTitle.substring(0, 250)
-          : issueTitle;
+      final (cappedTitle, body) = await _report();
       String url;
       try {
         url = await GitHubIssues.createIssue(cappedTitle, body);
@@ -350,7 +368,8 @@ class _BugReportPageState extends State<BugReportPage> {
       else
         Text(
           'ON FIRST SEND YOU SIGN IN TO GITHUB ONCE, WITH A CODE ON '
-          'YOUR PHONE OR ANY BROWSER.',
+          'YOUR PHONE OR ANY BROWSER. NO GITHUB ACCOUNT? COPY REPORT PUTS '
+          'THE SAME TEXT ON THE CLIPBOARD TO PASTE WHERE YOU ASK FOR HELP.',
           style: _label.copyWith(fontSize: 14),
         ),
     ],
@@ -446,6 +465,7 @@ class _BugReportPageState extends State<BugReportPage> {
           text: 'SAVE ZIP',
           onPressed: CustomLogger.requestLogExport,
         ),
+        KyberButton(text: 'COPY REPORT', onPressed: _copy),
         KyberButton.highlight(
           text: _sending ? 'SENDING...' : 'SEND REPORT',
           onPressed: _sending || _sentUrl != null ? null : _send,

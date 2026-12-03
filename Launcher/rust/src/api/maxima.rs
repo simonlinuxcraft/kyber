@@ -442,6 +442,9 @@ pub async fn start_game(
             std::env::var("MAXIMA_WINE_COMMAND")
                 .unwrap_or_else(|_| "(unset - reg/inject go to raw umu-run)".into())
         );
+        if let Some(old) = crate::linux_setup::OVERRIDDEN_WINE_COMMAND.get() {
+            log::warn!("MAXIMA_WINE_COMMAND={} overridden by bundled wrapper", old);
+        }
         if let Ok(home) = std::env::var("HOME") {
             let umu_lock = format!("{}/.local/share/umu/umu.lock", home);
             if std::path::Path::new(&umu_lock).exists() {

@@ -10,6 +10,9 @@
 use std::ffi::CString;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::sync::OnceLock;
+
+pub static OVERRIDDEN_WINE_COMMAND: OnceLock<String> = OnceLock::new();
 
 use maxima::unix::wine::wine_prefix_dir;
 
@@ -474,6 +477,11 @@ pub fn setup_steam_launch_env() {
             if let Some(dir) = exe.parent() {
                 let wrapper = dir.join("cli/umu-wrapper.sh");
                 if wrapper.exists() {
+                    if let Some(old) = std::env::var_os("MAXIMA_WINE_COMMAND") {
+                        if old != wrapper.as_os_str() {
+                            let _ = OVERRIDDEN_WINE_COMMAND.set(old.to_string_lossy().into_owned());
+                        }
+                    }
                     std::env::set_var("MAXIMA_WINE_COMMAND", &wrapper);
                     log::info!("MAXIMA_WINE_COMMAND -> {}", wrapper.display());
                 } else {

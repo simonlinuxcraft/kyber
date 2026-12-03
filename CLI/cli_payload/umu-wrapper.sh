@@ -60,12 +60,12 @@ _kyber_maxima_dir="${XDG_DATA_HOME:-$HOME/.local/share}/maxima"
 _kyber_diag_log="$_kyber_maxima_dir/wine/wrapper-diag.log"
 _kyber_diag() {
   mkdir -p "${_kyber_diag_log%/*}" 2>/dev/null || return 0
-  if [ -f "$_kyber_diag_log" ]; then
-    _kyber_diag_size=$(stat -c%s "$_kyber_diag_log" 2>/dev/null || echo 0)
-    [ "$_kyber_diag_size" -gt 65536 ] 2>/dev/null && : > "$_kyber_diag_log"
-  fi
   printf '%s %s\n' "$(date '+%F %T')" "$*" >> "$_kyber_diag_log" 2>/dev/null
 }
+if [ -f "$_kyber_diag_log" ]; then
+  _kyber_diag_size=$(stat -c%s "$_kyber_diag_log" 2>/dev/null || echo 0)
+  [ "$_kyber_diag_size" -gt 65536 ] 2>/dev/null && : > "$_kyber_diag_log"
+fi
 # Note: UMU_RUNTIME_UPDATE=0 is set universally by maxima-lib's run_wine_command
 # (reaches umu-run through this wrapper via the inherited environment), so it is
 # not re-exported here.
@@ -196,7 +196,11 @@ case "$1" in
     fi
     BIN_DIR=$(dirname "$WINE_BIN")
     export PATH="$BIN_DIR:$PATH"
-    exec "$WINE_BIN" "$@"
+    _helper_t0=$(date +%s)
+    "$WINE_BIN" "$@"
+    _helper_rc=$?
+    _kyber_diag "wine-helper: rc=$_helper_rc dur=$(( $(date +%s) - _helper_t0 ))s"
+    exit $_helper_rc
     ;;
 
   # Registry commands - pass through directly
@@ -264,7 +268,8 @@ case "$1" in
       WINEFSYNC=1 WINEESYNC=1 \
       LD_LIBRARY_PATH="$_kyber_ld" \
         "$WINE_BIN" reg add "HKCU\\Control Panel\\International" \
-          /v Locale /t REG_SZ /d 00000409 /f 2>/dev/null
+          /v Locale /t REG_SZ /d 00000409 /f 2>>"$_kyber_diag_log"
+      _kyber_diag "game: reg add locale rc=$?"
 
       # MAXIMA-LINUX-PORT-MOD: Verified empirically that env vars set on the
       # Linux side (Dart Process.start environment, this script's `export`,
@@ -279,7 +284,8 @@ case "$1" in
       WINEFSYNC=1 WINEESYNC=1 \
       LD_LIBRARY_PATH="$_kyber_ld" \
         "$WINE_BIN" reg add "HKCU\\Environment" \
-          /v KYBER_HIDE_CONSOLE /t REG_SZ /d 1 /f 2>/dev/null
+          /v KYBER_HIDE_CONSOLE /t REG_SZ /d 1 /f 2>>"$_kyber_diag_log"
+      _kyber_diag "game: reg add hide_console rc=$?"
     fi
     # umu-run itself stays Maxima-managed - it reads PROTONPATH from its env
     # (set by maxima-lib's run_wine_command, which goes through proton_dir()

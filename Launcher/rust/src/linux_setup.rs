@@ -521,6 +521,21 @@ pub fn patch_wine_registry_for_bf2() {
     patch_system_reg_for_bf2(&prefix);
 }
 
+fn write_atomic(path: impl AsRef<Path>, data: impl AsRef<[u8]>) -> std::io::Result<()> {
+    use std::io::Write;
+    let path = path.as_ref();
+    let mut name = path.file_name().unwrap_or_default().to_os_string();
+    name.push(".kyber-tmp");
+    let tmp = path.with_file_name(name);
+    let result = std::fs::File::create(&tmp)
+        .and_then(|mut f| f.write_all(data.as_ref()).and_then(|_| f.sync_all()))
+        .and_then(|_| std::fs::rename(&tmp, path));
+    if result.is_err() {
+        let _ = std::fs::remove_file(&tmp);
+    }
+    result
+}
+
 fn patch_user_reg_for_bf2(prefix: &str) {
     let path = format!("{}/user.reg", prefix);
     let content = match std::fs::read_to_string(&path) {
@@ -557,7 +572,7 @@ fn patch_user_reg_for_bf2(prefix: &str) {
         log::debug!("user.reg already in BF2-locale state - no write needed");
         return;
     }
-    match std::fs::write(&path, patched) {
+    match write_atomic(&path, patched) {
         Ok(_) => log::info!(
             "Wine user.reg patched: Control Panel\\International + \
              Software\\Valve\\Steam + Environment sections"
@@ -651,7 +666,7 @@ fn patch_system_reg_for_bf2(prefix: &str) {
         log::debug!("system.reg already in BF2-locale state - no write needed");
         return;
     }
-    match std::fs::write(&path, patched) {
+    match write_atomic(&path, patched) {
         Ok(_) => log::info!(
             "Wine system.reg patched: EA Desktop + Origin + Origin Games + \
              WoW6432Node Origin Games + EA Games\\STAR WARS Battlefront II"
@@ -819,7 +834,7 @@ pub fn patch_ea_user_language() {
             .join("\n")
             + "\n";
 
-        match std::fs::write(&path, &patched) {
+        match write_atomic(&path, &patched) {
             Ok(_) => log::info!(
                 "EA Desktop user.ini patched: location.language=en ({})",
                 path.display()
@@ -939,3 +954,20 @@ fn prepend_locpath(locpath_dir: &Path) {
     );
 }
 
+#[cfg(test)]
+mod tests {
+    use super::write_atomic;
+
+    #[test]
+    fn write_atomic_replaces_content_and_leaves_no_temp_file() {
+        let dir = std::env::temp_dir().join(format!("kyber-write-atomic-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("user.reg");
+        std::fs::write(&path, "old content that is longer").unwrap();
+        write_atomic(&path, "new").unwrap();
+        assert_eq!(std::fs::read_to_string(&path).unwrap(), "new");
+        assert!(!dir.join("user.reg.kyber-tmp").exists());
+        assert!(write_atomic(&dir.join("missing").join("x.reg"), "y").is_err());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}

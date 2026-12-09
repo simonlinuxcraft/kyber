@@ -132,35 +132,47 @@ class CustomLogger {
           ]
         : ["${Platform.environment['APPDATA']}\\ArmchairDevelopers\\Kyber\\Logs"];
     final crashDumpDirs = Platform.isLinux
-        ? [
-            for (final u in prefixUsers)
-              join(u, 'Documents', 'STAR WARS Battlefront II', 'CrashDumps'),
-          ]
+        ? <String>[]
         : ['${documentsDirectory.path}\\STAR WARS Battlefront II\\CrashDumps'];
 
     final encoder = ZipFileEncoder()..create(path);
+    try {
+      if (maximaLog.existsSync()) {
+        await _addRedacted(encoder, maximaLog, 'maxima-log.txt');
+      }
 
-    if (maximaLog.existsSync()) {
-      await _addRedacted(encoder, maximaLog, 'maxima-log.txt');
+      if (launcherLog.existsSync()) {
+        await _addRedacted(encoder, launcherLog, 'launcher-log.txt');
+      }
+
+      final gameLogs = [
+        _newest(logDirs, 'kyber_'),
+        _newest(logDirs, 'kyber-server'),
+      ];
+      for (final log in gameLogs.nonNulls) {
+        await _addRedacted(encoder, log, basename(log.path));
+      }
+
+      if (Platform.isLinux) {
+        for (final name in _wineDiagLogs) {
+          final log = File(join(dirname(BsmLinuxHost.prefixDir), name));
+          if (log.existsSync()) await _addRedacted(encoder, log, name);
+        }
+      }
+
+      final crashDump = _newest(crashDumpDirs, '');
+      if (crashDump != null) {
+        await encoder.addFile(crashDump);
+      }
+    } on Object {
+      try {
+        await encoder.close();
+      } on Object catch (_) {}
+      try {
+        await File(path).delete();
+      } on FileSystemException catch (_) {}
+      rethrow;
     }
-
-    if (launcherLog.existsSync()) {
-      await _addRedacted(encoder, launcherLog, 'launcher-log.txt');
-    }
-
-    final gameLogs = [
-      _newest(logDirs, 'kyber_'),
-      _newest(logDirs, 'kyber-server'),
-    ];
-    for (final log in gameLogs.nonNulls) {
-      await _addRedacted(encoder, log, basename(log.path));
-    }
-
-    final crashDump = _newest(crashDumpDirs, '');
-    if (crashDump != null) {
-      await encoder.addFile(crashDump);
-    }
-
     await encoder.close();
     NotificationService.showNotification(
       message:
@@ -196,6 +208,45 @@ class CustomLogger {
     r'[\w.%+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}\b',
   );
 
+  static final _people = RegExp(
+    r'"(?:id|pd|psd|userId|personaId|nucleusId)":"?(\d{6,})|'
+    '"(?:uniqueName|nickname)":"([^"<]{3,})"|Persona="([^"<]{3,})"|'
+    r'Logged in as (\S{3,}) \((\d{6,})\)|authenticated as (\d{6,}) (\S{3,})|'
+    r'avatars[/\\](\d{6,})_',
+  );
+
+  static final Set<String> _seenPeople = {};
+
+  // A nickname like "Kyber" or "Error" would otherwise blank out every log
+  // line that uses the word. Such names stay visible.
+  static const _logWords = {
+    'admin', 'client', 'debug', 'ea', 'error', 'fine', 'game', 'info',
+    'kyber', 'launcher', 'linux', 'maxima', 'none', 'null', 'player',
+    'proton', 'server', 'severe', 'steam', 'test', 'true', 'false',
+    'unknown', 'user', 'warning', 'wine',
+  };
+
+  static String _redactPeople(String text) {
+    for (final m in _people.allMatches(text)) {
+      for (var i = 1; i <= m.groupCount; i++) {
+        if (m[i] case final value?
+            when !_logWords.contains(value.toLowerCase())) {
+          _seenPeople.add(value);
+        }
+      }
+    }
+    if (_seenPeople.isEmpty) return text;
+    final values = _seenPeople.toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    return text.replaceAll(
+      RegExp(
+        '(?<![A-Za-z0-9])(?:${values.map(RegExp.escape).join('|')})'
+        '(?![A-Za-z0-9])',
+      ),
+      '<redacted>',
+    );
+  }
+
   static RegExp? get _home {
     final home = Platform.environment['HOME'] ?? '';
     final user = basename(home);
@@ -207,8 +258,9 @@ class CustomLogger {
   }
 
   static String redact(String text) {
-    final redacted = text
-        .replaceAllMapped(_secrets, (m) => '${m[1] ?? ''}<redacted>')
+    final redacted = _redactPeople(
+      text.replaceAllMapped(_secrets, (m) => '${m[1] ?? ''}<redacted>'),
+    )
         .replaceAllMapped(_accountIds, (m) => '${m[1]}<redacted>')
         .replaceAll(_emails, '<email>');
     final home = _home;
@@ -231,6 +283,8 @@ class CustomLogger {
     final text = redact(await readTail(file));
     encoder.addArchiveFile(ArchiveFile.string(name, text));
   }
+
+  static const _wineDiagLogs = ['last-game-launch.log', 'wrapper-diag.log'];
 
   static const int _tailBytes = 8 << 20;
 
@@ -262,7 +316,10 @@ class CustomLogger {
     final candidates = {
       'Launcher log': File(join(applicationDocumentsDirectory, 'log.txt')),
       'Game start log': File(
-        join(dirname(BsmLinuxHost.prefixDir), 'last-game-launch.log'),
+        join(dirname(BsmLinuxHost.prefixDir), _wineDiagLogs.first),
+      ),
+      'Wine wrapper log': File(
+        join(dirname(BsmLinuxHost.prefixDir), _wineDiagLogs.last),
       ),
       'Kyber game log': _newest(logDirs, 'kyber_'),
     };
@@ -299,10 +356,19 @@ class CustomLogger {
       _logFile.createSync();
     }
 
-    if (_logFile.lengthSync() > 1024 * 1024 * 5) {
-      _logFile
-        ..deleteSync()
-        ..createSync();
+    final length = _logFile.lengthSync();
+    if (length > 5 << 20) {
+      const keep = 3 << 20;
+      final raf = _logFile.openSync();
+      final Uint8List tail;
+      try {
+        raf.setPositionSync(length - keep);
+        tail = raf.readSync(keep);
+      } finally {
+        raf.closeSync();
+      }
+      final start = tail.indexOf(10) + 1;
+      _logFile.writeAsBytesSync(tail.sublist(start), flush: true);
     }
   }
 }

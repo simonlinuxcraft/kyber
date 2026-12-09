@@ -72,6 +72,43 @@ void main() {
     expect(more, contains('Z:~'));
   });
 
+  test('redact removes EA names and ids, also in later logs', () {
+    final launcher = CustomLogger.redact(
+      'Logged in as Tester01 (1000111222333) '
+      '{"id":"1000444555666","pd":"1000444555666","displayName":"Friend02",'
+      '"uniqueName":"Friend02","nickname":"Anna"} '
+      'Persona="Tester01" avatars/1000111222333_208x208.jpg '
+      '"displayName":"Battlefield™ 1"',
+    );
+    for (final value in [
+      'Tester01',
+      '1000111222333',
+      '1000444555666',
+      'Friend02',
+      'Anna',
+    ]) {
+      expect(launcher, isNot(contains(value)), reason: value);
+    }
+    expect(launcher, contains('Battlefield™ 1'));
+
+    final game = CustomLogger.redact(
+      "authenticated as 1870000001 Tester01 0, Tester01x, Anna's",
+    );
+    expect(game, isNot(contains('1870000001')));
+    expect(game, contains('Tester01x'));
+    expect(game, isNot(contains('Anna')));
+  });
+
+  test('redact keeps log words that are also nicknames', () {
+    final out = CustomLogger.redact(
+      '{"pd":"1000777888999","nickname":"Kyber"} '
+      '{"uniqueName":"error"} '
+      '[KYBER] [error] Kyber server list loaded',
+    );
+    expect(out, isNot(contains('1000777888999')));
+    expect(out, contains('[KYBER] [error] Kyber server list loaded'));
+  });
+
   test('worst case still fits and logs cannot break out of their block', () {
     final noisy = List.generate(
       50000,

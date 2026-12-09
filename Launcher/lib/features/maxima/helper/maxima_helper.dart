@@ -34,14 +34,21 @@ class MaximaHelper {
   static bool deleteAuthFile() {
     final home = Platform.environment['HOME'] ?? '';
     final appdata = Platform.environment['APPDATA'] ?? '';
+    final dataHome =
+        Platform.environment['XDG_DATA_HOME'] ?? '$home/.local/share';
     final authPath = Platform.isLinux
-        ? '$home/.local/share/maxima/auth.toml'
+        ? '$dataHome/maxima/auth.toml'
         : Platform.isMacOS
         ? '$home/Library/Application Support/maxima/auth.toml'
         : '$appdata\\ArmchairDevelopers\\Maxima\\data\\auth.toml';
     final file = File(authPath);
     if (!file.existsSync()) return false;
-    file.deleteSync();
+    try {
+      file.deleteSync();
+    } on FileSystemException catch (e) {
+      _logger.warning('Could not delete $authPath: $e');
+      return false;
+    }
     return true;
   }
 

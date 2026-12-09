@@ -238,6 +238,7 @@ class MaximaCubit extends Cubit<MaximaState> {
 
     if (status.status == KyberStatusEnum.down) {
       _updateTimer?.cancel();
+      _updateTimer = null;
 
       logger.severe('Kyber is down... Skipping login');
 
@@ -279,6 +280,7 @@ class MaximaCubit extends Cubit<MaximaState> {
       final ownsGame = await checkGameOwnership();
       if (!ownsGame) {
         _updateTimer?.cancel();
+        _updateTimer = null;
 
         logger.info('User does not own the game');
 
@@ -363,6 +365,7 @@ class MaximaCubit extends Cubit<MaximaState> {
       return;
     } catch (e, s) {
       _updateTimer?.cancel();
+      _updateTimer = null;
       Logger('maxima').severe('Error logging in:', e, s);
       if (e is AnyhowException) {
         if (e.message.contains('"error":"invalid_grant"')) {

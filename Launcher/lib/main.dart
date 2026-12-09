@@ -61,6 +61,14 @@ JavascriptRuntime? flutterJs;
 WebViewEnvironment? webViewEnvironment;
 String? bbCodeJs;
 
+Future<void> clearWebCookies() async {
+  try {
+    await CookieManager.instance(
+      webViewEnvironment: webViewEnvironment,
+    ).deleteAllCookies();
+  } on MissingPluginException catch (_) {}
+}
+
 const kProdEnv = 'prod';
 const kDevPlaytestEnv = 'devplaytest';
 

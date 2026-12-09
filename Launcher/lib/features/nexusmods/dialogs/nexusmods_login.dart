@@ -66,9 +66,7 @@ class _NexusmodsLoginState extends State<NexusmodsLogin> {
           return;
         }
 
-        await CookieManager.instance(
-          webViewEnvironment: webViewEnvironment,
-        ).deleteAllCookies();
+        await clearWebCookies();
 
         if (!mounted) {
           return;

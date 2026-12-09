@@ -1,6 +1,5 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
 import 'package:kyber_launcher/core/services/storage_helper.dart';
@@ -35,9 +34,7 @@ class _SettingsResetDialogState extends State<SettingsResetDialog> {
             Navigator.of(context).pop();
             box.deleteFromDisk().then((value) async {
               await StorageHelper.initializeHive();
-              await CookieManager.instance(
-                webViewEnvironment: webViewEnvironment,
-              ).deleteAllCookies();
+              await clearWebCookies();
 
               if (!mounted) return;
 

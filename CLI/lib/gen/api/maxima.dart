@@ -39,6 +39,9 @@ Future<void> loginWithToken({required String token}) =>
 Stream<(BigInt, BigInt)> downloadGame({required String downloadPath}) =>
     RustLib.instance.api.crateApiMaximaDownloadGame(downloadPath: downloadPath);
 
+Future<void> patchGameExe({required String gameDir}) =>
+    RustLib.instance.api.crateApiMaximaPatchGameExe(gameDir: gameDir);
+
 String getGameDir({required String gameSlug}) =>
     RustLib.instance.api.crateApiMaximaGetGameDir(gameSlug: gameSlug);
 

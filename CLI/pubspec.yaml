@@ -27,7 +27,6 @@ dependencies:
   fixnum: ^1.1.0
   grpc: ^5.0.0
   get_it: ^9.1.1
-  native_toolchain_rs: ^1.0.0+1
   html: ^0.15.6
 
 dependency_overrides:

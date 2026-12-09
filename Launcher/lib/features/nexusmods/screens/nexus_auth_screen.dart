@@ -1,11 +1,11 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/nexusmods/services/nexusmods_service.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/injection_container.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/elements/kyber_event_container.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class NexusAuthScreen extends StatelessWidget {
   const NexusAuthScreen({super.key, this.onAuthSuccess});
@@ -43,7 +43,7 @@ class NexusAuthScreen extends StatelessWidget {
                     text: 'Authorize Kyber',
                     onPressed: () {
                       sl<NexusModsService>()
-                          .requestApiToken(onUrl: launchUrlString)
+                          .requestApiToken(onUrl: openUrlExternal)
                           .then(
                             (value) {
                               onAuthSuccess?.call();

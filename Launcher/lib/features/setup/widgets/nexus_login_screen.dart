@@ -8,31 +8,6 @@ import 'package:kyber_launcher/features/nexusmods/services/nexusmods_service.dar
 import 'package:kyber_launcher/injection_container.dart';
 import 'package:kyber_launcher/main.dart';
 import 'package:logging/logging.dart';
-import 'package:url_launcher/url_launcher_string.dart';
-
-// Linux: url_launcher would start xdg-open with the AppImage environment,
-// which opens the software store instead of the browser on KDE and SteamOS.
-// Falls back to url_launcher if the clean start fails.
-Future<bool> _openUrlExternalSanitized(String url) async {
-  if (!Platform.isLinux) {
-    return launchUrlString(url, mode: LaunchMode.externalApplication);
-  }
-  try {
-    final result = await Process.run(
-      'xdg-open',
-      [url],
-      environment: hostEnvironment(),
-      includeParentEnvironment: false,
-    );
-    if (result.exitCode == 0) return true;
-    Logger.root.warning(
-      'sanitized xdg-open exited ${result.exitCode} for $url',
-    );
-  } catch (e) {
-    Logger.root.warning('sanitized xdg-open failed for $url: $e');
-  }
-  return launchUrlString(url, mode: LaunchMode.externalApplication);
-}
 
 class NexusLoginScreen extends StatefulWidget {
   const NexusLoginScreen({
@@ -85,7 +60,7 @@ class _NexusLoginScreenState extends State<NexusLoginScreen> {
           if (mounted) {
             setState(() => _externalLoginUrl = url);
           }
-          final ok = await _openUrlExternalSanitized(url);
+          final ok = await openUrlExternal(url);
           if (!ok) {
             Logger.root.warning('Failed to launch system browser for $url');
           }
@@ -126,7 +101,7 @@ class _NexusLoginScreenState extends State<NexusLoginScreen> {
         onRetry: _runExternalBrowserLogin,
         onReopenUrl: _externalLoginUrl == null
             ? null
-            : () => _openUrlExternalSanitized(_externalLoginUrl!),
+            : () => openUrlExternal(_externalLoginUrl!),
       );
     }
 
@@ -140,9 +115,7 @@ class _NexusLoginScreenState extends State<NexusLoginScreen> {
         isInspectable: true,
       ),
       onWebViewCreated: (controller) async {
-        await CookieManager.instance(
-          webViewEnvironment: webViewEnvironment,
-        ).deleteAllCookies();
+        await clearWebCookies();
       },
       onLoadStart: (controller, url) async {
         final uri = url.toString();

@@ -5,9 +5,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' as mt;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:kyber/kyber.dart';
 import 'package:kyber_launcher/core/core.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/kyber/providers/kyber_proxy_cubit.dart';
 import 'package:kyber_launcher/features/maxima/providers/maxima_cubit.dart';
 import 'package:kyber_launcher/features/nexusmods/dialogs/nexusmods_login.dart';
@@ -29,7 +29,6 @@ import 'package:kyber_launcher/features/maxima/helper/maxima_helper.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class AccountsAndUpdates extends StatelessWidget {
   const AccountsAndUpdates({super.key});
@@ -88,9 +87,7 @@ class AccountsAndUpdates extends StatelessWidget {
                       Preferences.nexusMods.isLoggedIn = false;
                       Preferences.nexusMods.apiToken = null;
                       Preferences.nexusMods.refreshToken = null;
-                      await CookieManager.instance(
-                        webViewEnvironment: webViewEnvironment,
-                      ).deleteAllCookies();
+                      await clearWebCookies();
                     } else {
                       await showKyberDialog(
                         context: context,
@@ -108,7 +105,7 @@ class AccountsAndUpdates extends StatelessWidget {
                   text: 'EA Logout',
                   onClick: () async {
                     MaximaHelper.deleteAuthFile();
-                    await launchUrlString(
+                    await openUrlExternal(
                       'https://accounts.ea.com/connect/logout?client_id=EADOTCOM-WEB-SERVER&redirect_uri=https://ea.com',
                     );
 
@@ -197,7 +194,7 @@ class AccountsAndUpdates extends StatelessWidget {
                     final host = service.httpHostname;
                     final token = service.token;
 
-                    await launchUrlString(
+                    await openUrlExternal(
                       'https://$host/discord/auth?token=$token',
                     );
                     //await sl.get<KyberGRPCService>().linkDiscordAccount();
@@ -344,7 +341,7 @@ class AccountsAndUpdates extends StatelessWidget {
                 text: 'EA Logout',
                 onClick: () async {
                   MaximaHelper.deleteAuthFile();
-                  await launchUrlString(
+                  await openUrlExternal(
                     'https://accounts.ea.com/connect/logout?client_id=EADOTCOM-WEB-SERVER&redirect_uri=https://ea.com',
                   );
                   final executable = Platform.resolvedExecutable;

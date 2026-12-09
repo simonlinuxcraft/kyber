@@ -7,6 +7,7 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/nexusmods/dialogs/nexusmods_login.dart';
 import 'package:kyber_launcher/features/nexusmods/services/nexusmods_service.dart';
 import 'package:kyber_launcher/injection_container.dart';
@@ -15,7 +16,6 @@ import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
 import 'package:kyber_launcher/features/navigation_bar/helper/protocol_helper.dart';
 import 'package:logging/logging.dart';
 import 'package:path/path.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class NexusDownloadService {
   NexusDownloadService._();
@@ -218,10 +218,9 @@ class NexusDownloadService {
       severity: InfoBarSeverity.info,
     );
     try {
-      await launchUrlString(
-        modFilesUrl,
-        mode: LaunchMode.externalApplication,
-      );
+      if (!await openUrlExternal(modFilesUrl)) {
+        throw Exception('No browser could open $modFilesUrl');
+      }
     } catch (e, s) {
       ProtocolHelper.cancelPendingNxmWait(nxmCompleter);
       logger.severe('Failed to open Nexus mod page in browser', e, s);

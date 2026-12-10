@@ -12,11 +12,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   flutter_secure_storage_linux
   irondash_engine_context
   media_kit_libs_linux
-  media_kit_video
   screen_retriever_linux
   sentry_flutter
   super_native_extensions
   url_launcher_linux
+  media_kit_video
   window_manager
   window_to_front
 )

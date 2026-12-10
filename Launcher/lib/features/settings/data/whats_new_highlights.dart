@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (C) 2026 simonlinuxcraft
+
+import 'package:fluent_ui/fluent_ui.dart';
+
+/// One card of the What's-new dialog.
+///
+/// Keep the title short and the body to one or two plain sentences. This is a
+/// "what changed for me" note, not a changelog entry: no version numbers, no
+/// function names, no fixed/changed headings.
+class WhatsNewHighlight {
+  const WhatsNewHighlight({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+}
+
+/// Curated highlights per Linux-port version.
+///
+/// Add the release's entries here when the port version is bumped. A version
+/// without an entry falls back to the CHANGELOG section, so nothing breaks if
+/// this is forgotten - the text is just less friendly.
+const Map<String, List<WhatsNewHighlight>> whatsNewHighlights = {
+  '7.0.8-beta10.3': [
+    WhatsNewHighlight(
+      icon: FluentIcons.game,
+      title: 'The game starts again',
+      body:
+          'Battlefront II stopped launching after the December game update. '
+          'Kyber now fetches the right version of the game and starts it for '
+          'you.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.shield_alert,
+      title: 'Safer bug reports',
+      body:
+          'Player names, friend lists and EA account IDs are removed from '
+          'reports and log files before you share them.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.download,
+      title: 'Logs are complete',
+      body:
+          'An export now includes the logs from the game start, and a file '
+          'that cannot be read no longer produces a broken archive.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.globe,
+      title: 'Links open in your browser',
+      body:
+          'On KDE and SteamOS, the Nexus login, EA logout and mod pages now '
+          'open in your browser instead of the software store.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.play,
+      title: 'No more ten-minute waits',
+      body:
+          'If Kyber cannot find the running game, it now continues after '
+          '20 seconds instead of waiting ten minutes.',
+    ),
+  ],
+};

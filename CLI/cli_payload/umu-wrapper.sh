@@ -249,6 +249,13 @@ case "$1" in
     # D-Bus protocol env-list). See Kyber/Module/Source/Core/Program.cpp:139.
     export KYBER_HIDE_CONSOLE=1
 
+    # MAXIMA-LINUX-PORT-MOD: the launcher sends this stream into
+    # wine/last-game-launch.log and a bug report carries only the tail of that
+    # file. Without a date on the first line the reader cannot tell which
+    # launch the rest belongs to, so stamp it here.
+    printf '[umu-wrapper] %s launch=%s args=%s\n' \
+      "$(date '+%F %T')" "${MXLaunchId:-?}" "$*"
+
     # Before launching the game, force-set the Wine locale to en-US.
     # The bootstrap's reg.exe calls trigger Wine's prefix initialisation which
     # reads $LANG (de_DE on German systems) and writes Locale=0x0407 into

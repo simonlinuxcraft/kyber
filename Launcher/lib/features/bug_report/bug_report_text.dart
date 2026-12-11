@@ -65,7 +65,9 @@ String bugReportBody({
   const footer =
       '\n---\n<sub>Sent from the Kyber Linux Port launcher. Known token '
       'formats, account IDs, mail addresses and the user name in paths were '
-      'removed. Debug lines are left out here, the zip export has them.</sub>\n';
+      'removed. The logs below are cut to fit into an issue, the zip from '
+      'SAVE ZIP has them in full. Attach that zip when the report needs a '
+      'closer look.</sub>\n';
 
   if (logs.isNotEmpty) {
     head

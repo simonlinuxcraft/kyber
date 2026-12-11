@@ -225,13 +225,13 @@ const SWBF2_SLUG: &str = "star-wars-battlefront-2";
 const SWBF2_BUILD_ID: &str = "/shift/star_wars_battlefront/wshotfix/patch__ww_retail_denuvo/wshotfixpcpatch__ww_retail_denuvoproduction_4__win32_patch_retail_5404507718212_42952df2ca746424dae08508a9363ee16.zip";
 
 pub async fn download_game_build() -> anyhow::Result<()> {
-    let offer = get_offer(SWBF2_SLUG).await?;
+    let offer = get_offer(SWBF2_SLUG, true).await?;
     ensure_legacy_exe(&offer).await?;
     Ok(())
 }
 
 pub async fn get_game_info() -> anyhow::Result<GameInfo> {
-    let offer = get_offer(SWBF2_SLUG).await?;
+    let offer = get_offer(SWBF2_SLUG, true).await?;
     if !offer.is_installed().await {
         bail!("Game not installed");
     }
@@ -512,7 +512,12 @@ pub async fn check_game_installation() -> anyhow::Result<()> {
     Ok(())
 }
 
-async fn get_offer(slug: &str) -> anyhow::Result<OwnedOffer> {
+// MAXIMA-LINUX-PORT-MOD: the install check is registry based (OwnedOffer::
+// is_installed looks at install_check_override in the Wine prefix). A copy the
+// user points us at with a custom game path never has that registry entry, so
+// start_game may skip the check there. Everything that needs the manifest
+// (download_game_build, get_game_dir) still asks for it.
+async fn get_offer(slug: &str, require_installed: bool) -> anyhow::Result<OwnedOffer> {
     let mut maxima = maxima().lock().await;
     let game = maxima
         .mut_library()
@@ -521,7 +526,7 @@ async fn get_offer(slug: &str) -> anyhow::Result<OwnedOffer> {
         .map_err(|e| anyhow!(e))?
         .ok_or_else(|| anyhow!("Game not found"))?;
 
-    if !game.is_installed().await {
+    if require_installed && !game.is_installed().await {
         bail!("Game not installed");
     }
 
@@ -534,7 +539,7 @@ pub async fn start_game(
     game_args: Option<Vec<String>>,
 ) -> anyhow::Result<u32> {
     let maxima_arc = maxima().clone();
-    let offer = get_offer(&game_slug).await?;
+    let offer = get_offer(&game_slug, game_path_override.is_none()).await?;
 
     let offer_id = {
         let mut maxima = maxima_arc.lock().await;
@@ -832,7 +837,7 @@ pub async fn get_auth_token() -> String {
 }
 
 pub async fn get_game_dir() -> anyhow::Result<String> {
-    let game = get_offer(SWBF2_SLUG).await?;
+    let game = get_offer(SWBF2_SLUG, true).await?;
     Ok(game
         .execute_path(false)
         .await?

@@ -253,11 +253,23 @@ pub async fn get_game_info() -> anyhow::Result<GameInfo> {
 
 async fn ensure_legacy_exe(offer: &OwnedOffer) -> anyhow::Result<PathBuf> {
     let exe_path = offer.execute_path(false).await?;
+    ensure_legacy_exe_at(offer, exe_path).await
+}
+
+// MAXIMA-LINUX-PORT-MOD: the download is the same for both paths. A custom game
+// path knows its own exe, so the file has to land next to that copy instead of
+// next to the one the install check resolves.
+async fn ensure_legacy_exe_at(offer: &OwnedOffer, exe_path: PathBuf) -> anyhow::Result<PathBuf> {
     let exe_name = exe_path
         .file_name()
         .ok_or_else(|| anyhow!("Game executable has no file name"))?
         .to_string_lossy()
         .into_owned();
+    ensure!(
+        exe_name.to_lowercase().ends_with(".exe"),
+        "The game path has to point at starwarsbattlefrontii.exe, not at {}",
+        exe_path.display()
+    );
     let legacy_path = exe_path.with_file_name(format!("kyber_{exe_name}"));
 
     if legacy_path.exists() {
@@ -565,7 +577,10 @@ pub async fn start_game(
     // MAXIMA-LINUX-PORT-MOD: game_path_override must stay borrow-only here,
     // the Linux pre-launch block below reads it twice more (as_deref/is_some).
     let game_path = match game_path_override.as_deref() {
-        Some(path) => path.to_owned(),
+        Some(path) => ensure_legacy_exe_at(&offer, PathBuf::from(path))
+            .await?
+            .to_string_lossy()
+            .into_owned(),
         None => ensure_legacy_exe(&offer).await?.to_string_lossy().into_owned(),
     };
 

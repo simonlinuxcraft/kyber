@@ -26,6 +26,31 @@ class WhatsNewHighlight {
 /// without an entry falls back to the CHANGELOG section, so nothing breaks if
 /// this is forgotten - the text is just less friendly.
 const Map<String, List<WhatsNewHighlight>> whatsNewHighlights = {
+  '7.0.9-beta10.3': [
+    WhatsNewHighlight(
+      icon: FluentIcons.game,
+      title: 'Your own copy starts again',
+      body:
+          'If Battlefront II did not come from Steam, Kyber stopped finding it '
+          'and asked for the game path over and over. It uses your path again '
+          'and brings the game file up to date where that copy lives.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.shield_alert,
+      title: 'Reports with less noise',
+      body:
+          'The error list in a bug report leaves out the harmless messages '
+          'from the graphics and Proton runtime and shows what actually went '
+          'wrong.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.play,
+      title: 'Every start leaves a trace',
+      body:
+          'The game log now begins with the date and the launch ID, so a log '
+          'can be matched to the right attempt.',
+    ),
+  ],
   '7.0.8-beta10.3': [
     WhatsNewHighlight(
       icon: FluentIcons.game,

@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:file_selector/file_selector.dart';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/services/app_settings.dart';
+import 'package:kyber_launcher/core/services/notification_service.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
 import 'package:kyber_launcher/shared/ui/elements/kyber_input.dart';
@@ -102,6 +105,17 @@ class _CustomGamePathDialogState extends State<CustomGamePathDialog> {
           text: 'Save',
           onPressed: () {
             final text = controller.text.trim();
+            // MAXIMA-LINUX-PORT-MOD: catching a wrong path here beats a start
+            // that fails minutes later with a message about the prefix.
+            if (text.isNotEmpty) {
+              final file = File(text);
+              if (!text.toLowerCase().endsWith('.exe') || !file.existsSync()) {
+                NotificationService.error(
+                  message: 'That is not the game executable: $text',
+                );
+                return;
+              }
+            }
             Preferences.general.customGamePath = text.isEmpty ? null : text;
             Navigator.of(context).pop();
           },

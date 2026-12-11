@@ -113,7 +113,13 @@ class _KyberContentDialogState extends State<KyberContentDialog>
     );
     Future.delayed(
       const Duration(milliseconds: 50),
-      () => _animationController.forward(),
+      () {
+        // MAXIMA-LINUX-PORT-MOD: a dialog that is closed right away (another
+        // dialog replaces it, the user presses escape) disposes the controller
+        // before this callback runs. forward() on a disposed controller throws
+        // a null check error and hides whatever the dialog was going to say.
+        if (mounted) _animationController.forward();
+      },
     );
     super.initState();
   }

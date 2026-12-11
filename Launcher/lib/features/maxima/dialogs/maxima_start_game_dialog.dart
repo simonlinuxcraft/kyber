@@ -77,7 +77,9 @@ class _MaximaStartGameDialogState extends State<MaximaStartGameDialog> {
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       final GameInfo gameInfo;
       try {
-        gameInfo = await getGameInfo();
+        gameInfo = await getGameInfo(
+          gamePathOverride: Preferences.general.customGamePath,
+        );
       } catch (e, st) {
         _onStartError(e, st);
         return;
@@ -124,7 +126,9 @@ class _MaximaStartGameDialogState extends State<MaximaStartGameDialog> {
       }
 
       try {
-        final gameDir = await getGameDir();
+        final gameDir = await getGameDir(
+          gamePathOverride: Preferences.general.customGamePath,
+        );
         final dir = Directory(gameDir);
 
         if (!_legacyExeExists(dir)) {
@@ -145,7 +149,9 @@ class _MaximaStartGameDialogState extends State<MaximaStartGameDialog> {
         }
 
         setState(() => downloadingBuild = true);
-        await downloadGameBuild();
+        await downloadGameBuild(
+          gamePathOverride: Preferences.general.customGamePath,
+        );
       } catch (e, st) {
         _onStartError(e, st);
         return;

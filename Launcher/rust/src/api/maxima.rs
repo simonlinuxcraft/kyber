@@ -224,13 +224,35 @@ pub async fn start_rtm_connection() -> anyhow::Result<()> {
 const SWBF2_SLUG: &str = "star-wars-battlefront-2";
 const SWBF2_BUILD_ID: &str = "/shift/star_wars_battlefront/wshotfix/patch__ww_retail_denuvo/wshotfixpcpatch__ww_retail_denuvoproduction_4__win32_patch_retail_5404507718212_42952df2ca746424dae08508a9363ee16.zip";
 
-pub async fn download_game_build() -> anyhow::Result<()> {
-    let offer = get_offer(SWBF2_SLUG, true).await?;
-    ensure_legacy_exe(&offer).await?;
+pub async fn download_game_build(game_path_override: Option<String>) -> anyhow::Result<()> {
+    let offer = get_offer(SWBF2_SLUG, game_path_override.is_none()).await?;
+    // MAXIMA-LINUX-PORT-MOD: the download is the same either way, only the place
+    // differs. A custom game path knows its own executable.
+    match game_path_override.as_deref() {
+        Some(path) => {
+            ensure_legacy_exe_at(&offer, PathBuf::from(path)).await?;
+        }
+        None => {
+            ensure_legacy_exe(&offer).await?;
+        }
+    }
     Ok(())
 }
 
-pub async fn get_game_info() -> anyhow::Result<GameInfo> {
+pub async fn get_game_info(game_path_override: Option<String>) -> anyhow::Result<GameInfo> {
+    // MAXIMA-LINUX-PORT-MOD: a copy the user points us at has no Kyber manifest
+    // and no entry in the prefix registry, so there is no installed version to
+    // compare against. Report it as up to date - the launch refreshes the game
+    // executable through ensure_legacy_exe_at - instead of blocking the start
+    // with an update prompt that copy can never satisfy.
+    if game_path_override.is_some() {
+        return Ok(GameInfo {
+            is_latest: true,
+            installed_version: "unknown".to_string(),
+            latest_version: "unknown".to_string(),
+        });
+    }
+
     let offer = get_offer(SWBF2_SLUG, true).await?;
     if !offer.is_installed().await {
         bail!("Game not installed");
@@ -851,7 +873,17 @@ pub async fn get_auth_token() -> String {
     }
 }
 
-pub async fn get_game_dir() -> anyhow::Result<String> {
+pub async fn get_game_dir(game_path_override: Option<String>) -> anyhow::Result<String> {
+    // MAXIMA-LINUX-PORT-MOD: with a custom path the folder is the one the user
+    // picked. The registry based install check has nothing to say about that
+    // copy, so it must not run here either.
+    if let Some(path) = game_path_override.as_deref() {
+        return Path::new(path)
+            .parent()
+            .map(|dir| dir.to_string_lossy().into_owned())
+            .ok_or_else(|| anyhow!("Game path has no folder"));
+    }
+
     let game = get_offer(SWBF2_SLUG, true).await?;
     Ok(game
         .execute_path(false)

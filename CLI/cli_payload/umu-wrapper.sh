@@ -64,7 +64,12 @@ _kyber_diag() {
 }
 if [ -f "$_kyber_diag_log" ]; then
   _kyber_diag_size=$(stat -c%s "$_kyber_diag_log" 2>/dev/null || echo 0)
-  [ "$_kyber_diag_size" -gt 65536 ] 2>/dev/null && : > "$_kyber_diag_log"
+  # MAXIMA-LINUX-PORT-MOD: keep the newest lines instead of wiping the file.
+  # The lines before a failed start are exactly what a bug report needs.
+  if [ "$_kyber_diag_size" -gt 65536 ] 2>/dev/null; then
+    tail -n 400 "$_kyber_diag_log" > "$_kyber_diag_log.tmp" 2>/dev/null &&
+      mv -f "$_kyber_diag_log.tmp" "$_kyber_diag_log"
+  fi
 fi
 # Note: UMU_RUNTIME_UPDATE=0 is set universally by maxima-lib's run_wine_command
 # (reaches umu-run through this wrapper via the inherited environment), so it is

@@ -8,6 +8,18 @@ final _problem = RegExp(
   r'\b(ERROR|SEVERE|WARNING|WARN|panic)\b|\[(error|warn|warning)\]',
 );
 
+final _severeLine = RegExp(r'\b(ERROR|SEVERE|panic)\b|\[error\]');
+
+// MAXIMA-LINUX-PORT-MOD: lines that match the pattern but never explain a bug.
+// They filled the block in real reports: Mesa's RADV notice on AMD, a missing
+// libgamemode in the runtime, proxy pings and the harmless Proton drive note.
+const _noise = [
+  'radv is not a conformant',
+  'gamemodeauto: dlopen failed',
+  'Ping failed for',
+  'unable to use parent for game drive',
+];
+
 String bugReportBody({
   required String category,
   required String description,
@@ -42,11 +54,7 @@ String bugReportBody({
 
   final problems = [
     for (final MapEntry(:key, :value) in logs.entries)
-      ...[
-        for (final line in value.split('\n'))
-          if (_problem.hasMatch(line))
-            '[$key] ${line.length > 300 ? '${line.substring(0, 300)} [...]' : line}',
-      ].reversed.take(5).toList().reversed,
+      ..._problemsFor(key, value),
   ];
   if (problems.isNotEmpty) {
     final block = problems.join('\n').trimRight();
@@ -128,4 +136,28 @@ String _fence(String text) {
   }
   final cut = kept.length < lines.length;
   return (kept.reversed.join('\n').trimRight(), cut);
+}
+
+/// Picks up to five lines per log for the "Errors and warnings" block: severe
+/// lines first, warnings fill the rest. Noise from [_noise] is dropped, which
+/// keeps the block on what actually went wrong.
+List<String> _problemsFor(String key, String log) {
+  final severe = <String>[];
+  final rest = <String>[];
+
+  for (final line in log.split('\n')) {
+    if (!_problem.hasMatch(line)) continue;
+    if (_noise.any(line.contains)) continue;
+    final shown = line.length > 300 ? '${line.substring(0, 300)} [...]' : line;
+    (_severeLine.hasMatch(line) ? severe : rest).add('[$key] $shown');
+  }
+
+  final severeTaken = severe.length > 5
+      ? severe.sublist(severe.length - 5)
+      : severe;
+  final room = 5 - severeTaken.length;
+  final restTaken = rest.length > room
+      ? rest.sublist(rest.length - room)
+      : rest;
+  return [...severeTaken, ...restTaken];
 }

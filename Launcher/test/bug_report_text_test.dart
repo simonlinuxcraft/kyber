@@ -125,4 +125,43 @@ void main() {
     expect('[Kyber]'.allMatches(body).length, greaterThanOrEqualTo(5));
     expect('[Launcher log]'.allMatches(body).length, greaterThanOrEqualTo(5));
   });
+
+  test('runtime noise stays out of the errors block', () {
+    final log = [
+      "ERROR: ld.so: object 'libgamemodeauto.so.0' from LD_PRELOAD cannot "
+          'be preloaded (cannot open shared object file): ignored.',
+      "ERROR: ld.so: object '/tmp/pressure-vessel-libs-voZUgf/\${LIB}/"
+          'libgamemodeauto.so.0\' from LD_PRELOAD cannot be preloaded: ignored.',
+      'gamemodeauto: dlopen failed - libgamemode.so: cannot open shared object',
+      'ProtonFixes[170561] WARN: Game title not found in CSV',
+      'ProtonFixes[170561] WARN: Section "nvsl_files" not found in "/p/pfx"',
+      'radv is not a conformant Vulkan implementation, testing use only.',
+      'Proton: Error: unable to use parent for game drive, path /media/user',
+      '[2026-12-11 13:15:10] SEVERE - [root] - Failed to start game: Steam is '
+          'not running.',
+    ].join('\n');
+
+    final body = bugReportBody(
+      category: 'Other',
+      description: 'x',
+      system: {'Launcher': 'x'},
+      logs: {'Launcher log': log},
+    );
+    final block = body.substring(
+      body.indexOf('### Errors and warnings'),
+      body.indexOf('### Logs'),
+    );
+
+    expect(block, contains('Failed to start game: Steam is not running.'));
+    for (final noise in [
+      'libgamemodeauto',
+      'dlopen failed',
+      'Game title not found in CSV',
+      'nvsl_files',
+      'radv is not a conformant',
+      'unable to use parent for game drive',
+    ]) {
+      expect(block, isNot(contains(noise)), reason: noise);
+    }
+  });
 }

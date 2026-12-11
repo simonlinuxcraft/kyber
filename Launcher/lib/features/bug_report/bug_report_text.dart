@@ -12,10 +12,15 @@ final _severeLine = RegExp(r'\b(ERROR|SEVERE|panic)\b|\[error\]');
 
 // MAXIMA-LINUX-PORT-MOD: lines that match the pattern but never explain a bug.
 // They filled the block in real reports: Mesa's RADV notice on AMD, a missing
-// libgamemode in the runtime, proxy pings and the harmless Proton drive note.
+// libgamemode in the runtime (both the game's and ld.so's wording), proxy pings,
+// the harmless Proton drive note and two ProtonFixes notes about BF2 not being
+// in its title list.
 const _noise = [
   'radv is not a conformant',
   'gamemodeauto: dlopen failed',
+  'from LD_PRELOAD cannot be preloaded',
+  'Game title not found in CSV',
+  'Section "nvsl_files" not found',
   'Ping failed for',
   'unable to use parent for game drive',
 ];

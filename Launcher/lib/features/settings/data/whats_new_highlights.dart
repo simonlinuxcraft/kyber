@@ -29,19 +29,19 @@ const Map<String, List<WhatsNewHighlight>> whatsNewHighlights = {
   '7.0.9-beta10.3': [
     WhatsNewHighlight(
       icon: FluentIcons.game,
-      title: 'Your own copy starts again',
+      title: 'Custom game path used again',
       body:
-          'If Battlefront II did not come from Steam, Kyber stopped finding it '
-          'and asked for the game path over and over. It uses your path again '
-          'and brings the game file up to date where that copy lives.',
+          'If Battlefront II did not come from Steam, 7.0.8 asked for the game '
+          'path over and over. Kyber now uses the path you set for the whole '
+          'start and places the game file it needs next to that copy.',
     ),
     WhatsNewHighlight(
       icon: FluentIcons.shield_alert,
       title: 'Reports with less noise',
       body:
-          'The error list in a bug report leaves out the harmless messages '
-          'from the graphics and Proton runtime and shows what actually went '
-          'wrong.',
+          'The error list in a bug report leaves out known harmless messages '
+          'from the graphics and Proton runtime and lists errors before '
+          'warnings.',
     ),
     WhatsNewHighlight(
       icon: FluentIcons.play,

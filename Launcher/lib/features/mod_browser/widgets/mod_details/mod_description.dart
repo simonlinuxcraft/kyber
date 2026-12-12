@@ -4,10 +4,10 @@ import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
-import 'package:kyber_launcher/shared/ui/webview/iframe.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/main.dart';
-import 'package:url_launcher/url_launcher_string.dart';
+import 'package:kyber_launcher/shared/ui/webview/iframe.dart';
 
 class ModDescription extends StatefulWidget {
   const ModDescription({
@@ -151,7 +151,7 @@ class _ModDescriptionState extends State<ModDescription> {
                           "/mods/mod_browser/users/${href.split("/").last}",
                         );
                       } else {
-                        launchUrlString(href);
+                        openUrlExternal(href);
                       }
                     },
                     child: Tooltip(

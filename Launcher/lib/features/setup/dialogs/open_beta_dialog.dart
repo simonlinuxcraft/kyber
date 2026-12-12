@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter_fadein/flutter_fadein.dart';
 import 'package:kyber_launcher/core/core.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/gen/assets.gen.dart';
 import 'package:kyber_launcher/shared/ui/buttons/custom_icon_button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 import 'package:vector_graphics/vector_graphics.dart';
 
 Future<void> showOpenBetaDialog(BuildContext context) async {
@@ -136,12 +136,12 @@ class _OpenBetaDialogState extends State<OpenBetaDialog> {
                             CustomSvgButton(
                               path: Assets.icons.discord.path,
                               onPressed: () =>
-                                  launchUrlString('https://discord.gg/kyber'),
+                                  openUrlExternal('https://discord.gg/kyber'),
                             ),
                             CustomSvgButton(
                               path: Assets.icons.iconLib.kblBrowserIcon.path,
                               onPressed: () =>
-                                  launchUrlString('https://kyber.gg'),
+                                  openUrlExternal('https://kyber.gg'),
                             ),
                           ],
                         ),

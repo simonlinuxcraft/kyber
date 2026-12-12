@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
 import 'package:kyber_launcher/core/services/app_settings.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/kyber/providers/kyber_proxy_cubit.dart';
 import 'package:kyber_launcher/features/maxima/providers/maxima_cubit.dart';
 import 'package:kyber_launcher/features/settings/dialogs/settings_reset_dialog.dart';
@@ -12,7 +13,6 @@ import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/main.dart';
 import 'package:kyber_launcher/shared/ui/ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class LanguageAndAccessibility extends StatelessWidget {
   const LanguageAndAccessibility({super.key});
@@ -125,7 +125,7 @@ class LanguageAndAccessibility extends StatelessWidget {
               ),
               ButtonBuilder(
                 onClick: () =>
-                    launchUrlString('https://www.patreon.com/KyberServers'),
+                    openUrlExternal('https://www.patreon.com/KyberServers'),
                 builder: (context, _) => Container(
                   padding: const EdgeInsets.symmetric(vertical: 2),
                   decoration: BoxDecoration(

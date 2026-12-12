@@ -1,10 +1,10 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/gestures.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 const _kLearnMoreUrl = 'https://kyber.gg/news/game-update-battlefront-2-dec-2026/';
 
@@ -69,7 +69,7 @@ class MaximaElevatedPermissionsDialog extends StatelessWidget {
                     style: TextStyle(color: kActiveColor),
                     mouseCursor: SystemMouseCursors.click,
                     recognizer: TapGestureRecognizer()
-                      ..onTap = () => launchUrlString(_kLearnMoreUrl),
+                      ..onTap = () => openUrlExternal(_kLearnMoreUrl),
                   ),
                 ],
               ),

@@ -8,6 +8,7 @@ import 'package:flutter/material.dart' as mt;
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:kyber_collection/kyber_collection.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/mod_browser/widgets/mod_details/mod_images.dart';
 import 'package:kyber_launcher/features/mods/helper/frosty_mod_extension.dart';
 import 'package:kyber_launcher/features/mods/services/mod_service.dart';
@@ -19,7 +20,6 @@ import 'package:kyber_launcher/shared/ui/utils/background_blur.dart';
 import 'package:kyber_launcher/shared/ui/utils/button_builder.dart';
 import 'package:path/path.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class ModInfoBox extends StatefulWidget {
   const ModInfoBox({required this.mod, required this.onClose, super.key});
@@ -321,7 +321,7 @@ class _ModInfoBoxState extends State<ModInfoBox> {
                                     data: widget.mod.details.description,
                                     onTapLink: (text, href, title) =>
                                         href != null
-                                        ? launchUrlString(href)
+                                        ? openUrlExternal(href)
                                         : null,
                                     styleSheet: MarkdownStyleSheet(
                                       a: TextStyle(

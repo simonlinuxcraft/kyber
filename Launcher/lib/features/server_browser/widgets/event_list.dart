@@ -4,11 +4,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:kyber/kyber.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/events/providers/event_cubic.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/shared/ui/ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class HomeEventList extends StatelessWidget {
   const HomeEventList({super.key});
@@ -137,7 +137,7 @@ class _EventContainer extends StatelessWidget {
     return ButtonBuilder(
       onClick: () {
         if (post.link.isNotEmpty) {
-          launchUrlString(post.link);
+          openUrlExternal(post.link);
         }
       },
       builder: (context, hovered) {

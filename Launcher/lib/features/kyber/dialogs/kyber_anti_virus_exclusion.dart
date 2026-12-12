@@ -1,9 +1,9 @@
 import 'package:fluent_ui/fluent_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:kyber_collection/kyber_collection.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class KyberAntiVirusExclusion extends StatefulWidget {
   const KyberAntiVirusExclusion({super.key});
@@ -56,7 +56,7 @@ class _KyberAntiVirusExclusionState extends State<KyberAntiVirusExclusion> {
           onPressed: () {
             final directory = FileHelper.getArmchairDirectory().path;
 
-            launchUrlString('file://$directory');
+            openUrlExternal('file://$directory');
           },
         ),
         KyberButton(

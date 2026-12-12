@@ -10,13 +10,13 @@ import 'package:kyber_collection/kyber_collection.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
-import 'package:kyber_launcher/features/maxima/models/maxima_game_instance.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/maxima/providers/maxima_cubit.dart';
-import 'package:kyber_launcher/features/mod_collections/services/collection_archive_service.dart';
 import 'package:kyber_launcher/features/mod_browser/providers/mod_browser_cubit.dart';
 import 'package:kyber_launcher/features/mod_browser/providers/mod_search_cubit.dart';
 import 'package:kyber_launcher/features/mod_browser/screens/mod_browser.dart';
 import 'package:kyber_launcher/features/mod_browser/widgets/filter_dropdown.dart';
+import 'package:kyber_launcher/features/mod_collections/services/collection_archive_service.dart';
 import 'package:kyber_launcher/features/mods/dialogs/delete_mods_dialog.dart';
 import 'package:kyber_launcher/features/mods/models/mods_filter.dart';
 import 'package:kyber_launcher/features/mods/providers/collection_editor_cubit.dart';
@@ -31,7 +31,6 @@ import 'package:kyber_launcher/features/mods/widgets/mod_list/mod_list.dart';
 import 'package:kyber_launcher/features/mods/widgets/mod_list/mod_list_header.dart';
 import 'package:kyber_launcher/features/nexusmods/services/nexusmods_service.dart';
 import 'package:kyber_launcher/features/plugin_manager/dialogs/plugin_missing_dialog.dart';
-import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
 import 'package:kyber_launcher/features/plugin_manager/plugins/bsm_linux_host.dart';
 import 'package:kyber_launcher/features/plugin_manager/services/plugin_manager.dart';
 import 'package:kyber_launcher/gen/assets.gen.dart';
@@ -44,7 +43,6 @@ import 'package:kyber_launcher/shared/ui/layout/bordered_content.dart';
 import 'package:kyber_launcher/shared/ui/ui.dart';
 import 'package:path/path.dart' as p;
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class ModsPage extends StatefulWidget {
   const ModsPage({super.key});
@@ -995,7 +993,7 @@ class _QuickActions extends StatelessWidget {
   void _handleAction(int value) {
     switch (value) {
       case 0:
-        launchUrlString('file://${ModService.getBasePath()}');
+        openUrlExternal('file://${ModService.getBasePath()}');
       case 1:
         router.go('/settings?index=1');
       case 2:

@@ -9,6 +9,7 @@ import 'package:intl/intl.dart';
 import 'package:kyber/kyber.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/core/utils/transparent_image.dart';
 import 'package:kyber_launcher/features/mod_browser/screens/mod_details.dart';
 import 'package:kyber_launcher/features/mod_browser/widgets/mod_details/mod_images.dart';
@@ -24,7 +25,6 @@ import 'package:kyber_launcher/shared/ui/elements/kyber_tab_bar.dart';
 import 'package:kyber_launcher/shared/ui/utils/background_blur.dart';
 import 'package:kyber_launcher/shared/ui/utils/button_builder.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class ReportView extends StatefulWidget {
   const ReportView({required this.playerId, super.key});
@@ -356,7 +356,7 @@ class _ReportViewState extends State<ReportView> {
                                                 iconData:
                                                     mt.Icons.open_in_browser,
                                                 onPressed: () =>
-                                                    launchUrlString(
+                                                    openUrlExternal(
                                                       '$baseUrl/$item',
                                                     ),
                                               ),
@@ -425,7 +425,7 @@ class _ReportViewState extends State<ReportView> {
                                                         .click,
                                                     child: GestureDetector(
                                                       onTap: () =>
-                                                          launchUrlString(
+                                                          openUrlExternal(
                                                             evidence,
                                                           ),
                                                       child: Text(

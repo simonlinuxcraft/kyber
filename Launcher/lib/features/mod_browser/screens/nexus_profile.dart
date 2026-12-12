@@ -5,6 +5,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:intl/intl.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/core/utils/transparent_image.dart';
 import 'package:kyber_launcher/features/mod_browser/screens/mod_details.dart';
 import 'package:kyber_launcher/features/mod_browser/widgets/mod_tile.dart';
@@ -16,7 +17,6 @@ import 'package:kyber_launcher/shared/ui/utils/button_builder.dart';
 import 'package:nexus_bridge/nexus_bridge.dart';
 import 'package:nexus_gql/nexus_gql.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class NexusProfile extends StatefulWidget {
   const NexusProfile({required this.userId, super.key});
@@ -222,7 +222,7 @@ class _NexusProfileState extends State<NexusProfile> {
 
                                       final uri = Uri.parse(href);
                                       if (!(await canLaunchUrl(uri))) return;
-                                      await launchUrl(uri);
+                                      await openUrlExternal(uri.toString());
                                     },
                                     styleSheet: MarkdownStyleSheet(
                                       a: TextStyle(
@@ -660,7 +660,7 @@ class _NexusProfileState extends State<NexusProfile> {
                                       ],
                                     ),
                                     ButtonBuilder(
-                                      onClick: () => launchUrlString(
+                                      onClick: () => openUrlExternal(
                                         'https://www.nexusmods.com/users/${data.user?.memberId}',
                                       ),
                                       builder: (context, hovered) {

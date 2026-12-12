@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' as mt;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/routing/app_router.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/download_manager/models/download_state.dart';
 import 'package:kyber_launcher/features/download_manager/models/download_type.dart';
 import 'package:kyber_launcher/features/download_manager/providers/download_manager_cubit.dart';
@@ -17,7 +18,6 @@ import 'package:kyber_launcher/shared/ui/buttons/custom_icon_button.dart';
 import 'package:kyber_launcher/shared/ui/cards/kyber_container.dart';
 import 'package:kyber_launcher/shared/ui/utils/background_blur.dart';
 import 'package:kyber_launcher/shared/ui/utils/button_builder.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class DownloadManager extends StatefulWidget {
   const DownloadManager({super.key});
@@ -458,7 +458,7 @@ class _NexusPremiumBanner extends StatelessWidget {
                   fontSize: 16,
                 ),
                 recognizer: TapGestureRecognizer()
-                  ..onTap = () => launchUrlString(
+                  ..onTap = () => openUrlExternal(
                     'https://users.nexusmods.com/account/billing/premium',
                   ),
               ),

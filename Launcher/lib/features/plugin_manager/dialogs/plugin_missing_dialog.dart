@@ -1,10 +1,10 @@
 import 'dart:io';
 
 import 'package:fluent_ui/fluent_ui.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/plugin_manager/plugins/bsm_plugin.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 /// Explains where the Better Sabers plugin has to go, and opens that folder.
 ///
@@ -60,6 +60,6 @@ class PluginMissingDialog extends StatelessWidget {
   static Future<void> openPluginsFolder() async {
     final dir = Directory(BSMPlugin.pluginsDir);
     if (!dir.existsSync()) await dir.create(recursive: true);
-    await launchUrlString('file://${dir.path}');
+    await openUrlExternal('file://${dir.path}');
   }
 }

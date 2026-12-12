@@ -11,11 +11,11 @@ import 'package:kyber_launcher/core/services/app_settings.dart';
 import 'package:kyber_launcher/core/services/linux_status.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
 import 'package:kyber_launcher/core/utils/custom_logger.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/bug_report/bug_report_text.dart';
 import 'package:kyber_launcher/features/bug_report/github_issues.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/shared/ui/ui.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 const _areas = {
   'JOINING': 'Joining a server',
@@ -411,7 +411,7 @@ class _BugReportPageState extends State<BugReportPage> {
           ),
           KyberButton(
             text: 'OPEN BROWSER',
-            onPressed: () => launchUrlString(code.verificationUri),
+            onPressed: () => openUrlExternal(code.verificationUri),
           ),
           KyberButton(text: 'CANCEL', onPressed: _cancelSignIn),
         ],
@@ -442,7 +442,7 @@ class _BugReportPageState extends State<BugReportPage> {
         children: [
           KyberButton.highlight(
             text: 'OPEN REPORT',
-            onPressed: () => launchUrlString(_sentUrl!),
+            onPressed: () => openUrlExternal(_sentUrl!),
           ),
           KyberButton(
             text: 'NEW REPORT',

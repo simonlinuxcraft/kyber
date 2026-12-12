@@ -8,6 +8,7 @@ import 'package:flutter_fadein/flutter_fadein.dart';
 import 'package:grpc/grpc.dart';
 import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/maxima/providers/maxima_cubit.dart';
 import 'package:kyber_launcher/features/maxima/screens/maxima_login.dart';
 import 'package:kyber_launcher/features/navigation_bar/services/linux_first_start.dart';
@@ -20,7 +21,6 @@ import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/utils/background_blur.dart';
 import 'package:kyber_launcher/shared/ui/utils/button_builder.dart';
 import 'package:logging/logging.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class SetupContainer extends StatefulWidget {
   const SetupContainer({
@@ -651,7 +651,7 @@ class _SetupContainerState extends State<SetupContainer> {
                                       ),
                                       recognizer: TapGestureRecognizer()
                                         ..onTap = () {
-                                          launchUrlString(
+                                          openUrlExternal(
                                             'https://github.com/ArmchairDevelopers/Maxima',
                                           );
                                         },
@@ -678,7 +678,7 @@ class _SetupContainerState extends State<SetupContainer> {
                                       ),
                                       recognizer: TapGestureRecognizer()
                                         ..onTap = () {
-                                          launchUrlString(
+                                          openUrlExternal(
                                             'https://github.com/ArmchairDevelopers/Kyber',
                                           );
                                         },

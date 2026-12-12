@@ -5,10 +5,10 @@ import 'package:kyber_launcher/core/config/colors.dart';
 import 'package:kyber_launcher/core/services/module_version_service.dart';
 import 'package:kyber_launcher/core/services/notification_service.dart';
 import 'package:kyber_launcher/core/services/windows_utils.dart';
+import 'package:kyber_launcher/core/utils/host_environment.dart';
 import 'package:kyber_launcher/features/settings/dialogs/chromium_download_dialog.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
-import 'package:url_launcher/url_launcher_string.dart';
 
 class UpdateDialog extends StatefulWidget {
   const UpdateDialog({
@@ -48,7 +48,7 @@ class _UpdateDialogState extends State<UpdateDialog> {
             'Automatic updates are not supported in the standalone version.',
       );
       await Future.delayed(const Duration(seconds: 2));
-      await launchUrlString('https://github.com/ArmchairDevelopers/KyberV2');
+      await openUrlExternal('https://github.com/ArmchairDevelopers/KyberV2');
       return;
     }
 

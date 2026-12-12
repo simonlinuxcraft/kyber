@@ -342,6 +342,14 @@ class MaximaHelper {
       _logger.severe(
         'startGame returned invalid PID $gamePID, aborting launch',
       );
+      if (Platform.isLinux) {
+        try {
+          final stopped = await maxima.killMaximaWineserver();
+          _logger.info('Stopped $stopped wineserver(s) after PID lookup failure');
+        } catch (killErr) {
+          _logger.warning('Could not stop BF2 after PID lookup failure: $killErr');
+        }
+      }
       throw const GamePidNotFoundException();
     }
 
@@ -436,6 +444,15 @@ class MaximaHelper {
     List<FrostyMod>? mods,
   }) async {
     gamePath ??= Preferences.general.customGamePath;
+    try {
+      final legacyExe = p.join(
+        await maxima.getGameDir(gamePathOverride: gamePath),
+        'kyber_starwarsbattlefrontii.exe',
+      );
+      if (File(legacyExe).existsSync()) gamePath = legacyExe;
+    } catch (e) {
+      _logger.warning('CLI launch: no game folder for the Kyber executable: $e');
+    }
     final bundleDir = p.dirname(Platform.resolvedExecutable);
     final cliDir = p.join(bundleDir, 'cli');
     final kyberCliPath = p.join(cliDir, 'kyber_cli');

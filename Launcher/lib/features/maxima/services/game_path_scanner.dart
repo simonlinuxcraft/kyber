@@ -53,6 +53,10 @@ Future<List<GamePathCandidate>> scanForBattlefront({String? home}) async {
           ),
           'Steam library',
         );
+        _probeSteamShortcuts(
+          p.join(match.group(1)!, 'steamapps/compatdata'),
+          add,
+        );
       }
     } on FileSystemException {
       // Unreadable library file, try the next one.
@@ -65,19 +69,7 @@ Future<List<GamePathCandidate>> scanForBattlefront({String? home}) async {
       for (final entry in wineDir.listSync()) {
         if (entry is! Directory) continue;
         if (!p.basename(entry.path).startsWith('prefix')) continue;
-        for (final programFiles in ['Program Files', 'Program Files (x86)']) {
-          add(
-            p.join(
-              entry.path,
-              'drive_c',
-              programFiles,
-              'EA Games',
-              'STAR WARS Battlefront II',
-              _kExeName,
-            ),
-            'Kyber prefix',
-          );
-        }
+        _addEaGamesExe(entry.path, 'Kyber prefix', add);
       }
     } on FileSystemException {
       // Prefix folder vanished or is not readable.
@@ -105,6 +97,43 @@ Future<List<GamePathCandidate>> scanForBattlefront({String? home}) async {
   }
 
   return found.values.toList();
+}
+
+void _probeSteamShortcuts(
+  String compatdata,
+  void Function(String, String) add,
+) {
+  final dir = Directory(compatdata);
+  if (!dir.existsSync()) return;
+  try {
+    for (final entry in dir.listSync()) {
+      if (entry is Directory) {
+        _addEaGamesExe(p.join(entry.path, 'pfx'), 'Steam shortcut', add);
+      }
+    }
+  } on FileSystemException {
+    return;
+  }
+}
+
+void _addEaGamesExe(
+  String prefix,
+  String origin,
+  void Function(String, String) add,
+) {
+  for (final programFiles in ['Program Files', 'Program Files (x86)']) {
+    add(
+      p.join(
+        prefix,
+        'drive_c',
+        programFiles,
+        'EA Games',
+        'STAR WARS Battlefront II',
+        _kExeName,
+      ),
+      origin,
+    );
+  }
 }
 
 class _ScanBudget {

@@ -90,6 +90,30 @@ void main() {
     expect(hits.single.path, exe.path);
   });
 
+  test('finds an EA App added to Steam as a non-Steam game', () async {
+    final home = homeWith([
+      'steamlib',
+      'steamapps',
+      'compatdata',
+      '2624056354',
+      'pfx',
+      'drive_c',
+      'Program Files',
+      'EA Games',
+      'STAR WARS Battlefront II',
+    ]);
+    final vdf = File(
+      p.join(home.path, '.local/share/Steam/steamapps/libraryfolders.vdf'),
+    );
+    vdf.parent.createSync(recursive: true);
+    vdf.writeAsStringSync('\t\t"path"\t\t"${p.join(home.path, 'steamlib')}"\n');
+
+    final hits = await scanForBattlefront(home: home.path);
+
+    expect(hits, hasLength(1));
+    expect(hits.single.origin, 'Steam shortcut');
+  });
+
   test('returns nothing for a home without the game', () async {
     final home = Directory.systemTemp.createTempSync('game-scan-');
     addTearDown(() => home.deleteSync(recursive: true));

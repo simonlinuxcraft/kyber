@@ -110,12 +110,15 @@ class _CreditsState extends State<Credits> {
 
       if (!mounted) return;
 
-      await player?.play(
-        AssetSource(Assets.sounds.kblCredits.split('/').skip(1).join('/')),
-        volume: .25,
-      );
-
-      await player?.seek(const .new(milliseconds: 750));
+      try {
+        await player?.play(
+          AssetSource(Assets.sounds.kblCredits.split('/').skip(1).join('/')),
+          volume: .25,
+        );
+        await player?.seek(const .new(milliseconds: 750));
+      } on Exception catch (e) {
+        Logger('credits').warning('Credits music unavailable: $e');
+      }
 
       if (!mounted) return;
 

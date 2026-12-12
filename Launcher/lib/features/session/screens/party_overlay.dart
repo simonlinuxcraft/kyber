@@ -13,6 +13,7 @@ import 'package:kyber_launcher/gen/assets.gen.dart';
 import 'package:kyber_launcher/gen/fonts.gen.dart';
 import 'package:kyber_launcher/shared/ui/buttons/normal_button.dart';
 import 'package:kyber_launcher/shared/ui/utils/background_blur.dart';
+import 'package:logging/logging.dart';
 
 class PartyOverlay extends StatefulWidget {
   const PartyOverlay({required this.child, super.key});
@@ -28,11 +29,19 @@ class _PartyOverlayState extends State<PartyOverlay> {
 
   @override
   void initState() {
-    _audioPlayer
-      ?..setSource(AssetSource('sounds/party/invitation.wav'))
-      ..setPlayerMode(.lowLatency)
-      ..setReleaseMode(.stop)
-      ..setVolume(.1);
+    final player = _audioPlayer;
+    if (player != null) {
+      Future.wait([
+        player.setSource(AssetSource('sounds/party/invitation.wav')),
+        player.setPlayerMode(.lowLatency),
+        player.setReleaseMode(.stop),
+        player.setVolume(.1),
+      ]).then<void>(
+        (_) {},
+        onError: (Object e) =>
+            Logger('party_overlay').warning('Invite sound unavailable: $e'),
+      );
+    }
 
     _audioPlayer?.onPlayerComplete.listen((_) async {
       await _audioPlayer?.seek(Duration.zero);
@@ -332,7 +341,7 @@ class _InviteBannerState extends State<_InviteBanner>
   }
 
   void _playInviteSound() {
-    widget.audioPlayer?.resume();
+    widget.audioPlayer?.resume().ignore();
   }
 
   @override

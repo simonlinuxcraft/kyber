@@ -288,9 +288,14 @@ async fn ensure_legacy_exe_at(offer: &OwnedOffer, exe_path: PathBuf) -> anyhow::
         .to_string_lossy()
         .into_owned();
     ensure!(
-        exe_name.to_lowercase().ends_with(".exe"),
+        exe_name.eq_ignore_ascii_case("starwarsbattlefrontii.exe"),
         "The game path has to point at starwarsbattlefrontii.exe, not at {}",
         exe_path.display()
+    );
+    ensure!(
+        exe_path.parent().is_some_and(Path::is_dir),
+        "The game folder {} was not found. Check the path and that the drive is mounted, then try again.",
+        exe_path.parent().unwrap_or(&exe_path).display()
     );
     let legacy_path = exe_path.with_file_name(format!("kyber_{exe_name}"));
 

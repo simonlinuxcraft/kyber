@@ -8,6 +8,7 @@ import 'package:kyber_launcher/core/services/notification_service.dart';
 import 'package:kyber_launcher/shared/ui/buttons/button.dart';
 import 'package:kyber_launcher/shared/ui/dialog/kyber_dialog.dart';
 import 'package:kyber_launcher/shared/ui/elements/kyber_input.dart';
+import 'package:path/path.dart' as p;
 
 // Manual override for the BF2 game path. Reached from the Mod
 // Configuration settings page and from the "Game not found" dialog.
@@ -109,7 +110,8 @@ class _CustomGamePathDialogState extends State<CustomGamePathDialog> {
             // that fails minutes later with a message about the prefix.
             if (text.isNotEmpty) {
               final file = File(text);
-              if (!text.toLowerCase().endsWith('.exe') || !file.existsSync()) {
+              if (p.basename(text).toLowerCase() != 'starwarsbattlefrontii.exe' ||
+                  !file.existsSync()) {
                 NotificationService.error(
                   message: 'That is not the game executable: $text',
                 );

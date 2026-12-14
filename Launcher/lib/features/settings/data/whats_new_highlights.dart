@@ -26,6 +26,32 @@ class WhatsNewHighlight {
 /// without an entry falls back to the CHANGELOG section, so nothing breaks if
 /// this is forgotten - the text is just less friendly.
 const Map<String, List<WhatsNewHighlight>> whatsNewHighlights = {
+  '7.0.10-beta10.3': [
+    WhatsNewHighlight(
+      icon: FluentIcons.play,
+      title: 'Skipping the setup',
+      body:
+          'Pressing SKIP in the first setup before the EA login closed the '
+          'launcher. The friends list and online status wait for the EA '
+          'connection now, after SKIP the friends list fills on the next '
+          'start.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.shield_alert,
+      title: 'Better reports',
+      body:
+          'The BUG REPORT tab asks for the zip from SAVE ZIP every time. When '
+          'the game process is not found, the zip also lists the running Wine '
+          'processes.',
+    ),
+    WhatsNewHighlight(
+      icon: FluentIcons.download,
+      title: 'Exports',
+      body:
+          'Saving a mod collection, a Frosty collection or a map rotation '
+          'uses the location you picked in the file dialog.',
+    ),
+  ],
   '7.0.9-beta10.3': [
     WhatsNewHighlight(
       icon: FluentIcons.game,

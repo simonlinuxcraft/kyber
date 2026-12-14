@@ -284,7 +284,11 @@ class CustomLogger {
     encoder.addArchiveFile(ArchiveFile.string(name, text));
   }
 
-  static const _wineDiagLogs = ['last-game-launch.log', 'wrapper-diag.log'];
+  static const _wineDiagLogs = [
+    'last-game-launch.log',
+    'wrapper-diag.log',
+    'pid-diag.log',
+  ];
 
   static const int _tailBytes = 8 << 20;
 
@@ -319,7 +323,10 @@ class CustomLogger {
         join(dirname(BsmLinuxHost.prefixDir), _wineDiagLogs.first),
       ),
       'Wine wrapper log': File(
-        join(dirname(BsmLinuxHost.prefixDir), _wineDiagLogs.last),
+        join(dirname(BsmLinuxHost.prefixDir), _wineDiagLogs[1]),
+      ),
+      'PID lookup diag': File(
+        join(dirname(BsmLinuxHost.prefixDir), _wineDiagLogs[2]),
       ),
       'Kyber game log': _newest(logDirs, 'kyber_'),
     };

@@ -346,6 +346,11 @@ class _BugReportPageState extends State<BugReportPage> {
             ),
           ),
         ),
+      Text(
+        'ALWAYS PRESS SAVE ZIP AND ATTACH THE ZIP, ALSO WHEN YOU SEND THE '
+        'REPORT TO GITHUB. THE REPORT TEXT ONLY HOLDS THE END OF EACH LOG.',
+        style: _text.copyWith(color: kActiveColor, fontSize: 15),
+      ),
       const SizedBox(height: 10),
       if (GitHubIssues.signedIn)
         Row(
@@ -379,6 +384,7 @@ class _BugReportPageState extends State<BugReportPage> {
     'System info' => '${_system['System']}, ${_system['Proton']}',
     'Launcher log' => 'Last launcher session',
     'Game start log' => 'Proton output of the last game start',
+    'PID lookup diag' => 'Wine processes when the game was not found',
     _ => _logs[key]?.uri.pathSegments.last ?? '',
   };
 
@@ -433,8 +439,8 @@ class _BugReportPageState extends State<BugReportPage> {
       const Text(
         'THANKS. PLEASE KEEP AN EYE ON THE REPORT: QUESTIONS, FIXES AND '
         'UPDATES ARE POSTED THERE, AND GITHUB NOTIFIES YOU WHEN SOMEONE '
-        'REPLIES. SCREENSHOTS AND THE ZIP FROM SAVE ZIP CAN BE ADDED ON THE '
-        'REPORT PAGE.',
+        'REPLIES. PLEASE ADD THE ZIP FROM SAVE ZIP ON THE REPORT PAGE NOW, '
+        'SCREENSHOTS HELP TOO.',
         style: _text,
       ),
       Wrap(

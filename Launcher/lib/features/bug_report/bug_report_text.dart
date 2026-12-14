@@ -79,8 +79,7 @@ String bugReportBody({
       '\n---\n<sub>Sent from the Kyber Linux Port launcher. Known token '
       'formats, account IDs, mail addresses and the user name in paths were '
       'removed. The logs below are cut to fit into an issue, the zip from '
-      'SAVE ZIP has them in full. Attach that zip when the report needs a '
-      'closer look.</sub>\n';
+      'SAVE ZIP has them in full. Please attach that zip to this issue.</sub>\n';
 
   if (logs.isNotEmpty) {
     head

@@ -143,6 +143,9 @@ fn convert_service_player(player: &MaximaServicePlayer) -> ServicePlayer {
 }
 
 pub async fn get_friend_list() -> anyhow::Result<Vec<ServicePlayer>> {
+    if !is_maxima_running() {
+        return Ok(Vec::new());
+    }
     let maxima = maxima().lock().await;
 
     let response = maxima.friends(0).await?;
@@ -322,7 +325,7 @@ async fn ensure_legacy_exe_at(offer: &OwnedOffer, exe_path: PathBuf) -> anyhow::
 
     if file_crc32(&downloaded).await? != *entry.crc32() {
         let _ = tokio::fs::remove_file(&downloaded).await;
-        bail!("Downloaded {exe_name} is corrupt (CRC mismatch)");
+        bail!("The download of {exe_name} did not complete correctly. Please start the game again, the download restarts.");
     }
 
     copy_maybe_elevated(&downloaded, &legacy_path).await?;
@@ -363,6 +366,10 @@ async fn copy_maybe_elevated(src: &Path, dst: &Path) -> anyhow::Result<()> {
 pub async fn get_rtm_presences(presence_sink: StreamSink<RtmPresence>) -> anyhow::Result<()> {
     tokio::spawn(async move {
         loop {
+            if !is_maxima_running() {
+                tokio::time::sleep(std::time::Duration::from_secs(1)).await;
+                continue;
+            }
             let mut maxima = maxima().lock().await;
             maxima.rtm().heartbeat().await;
             {
